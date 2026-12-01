@@ -1,7 +1,7 @@
 {
   "contractName": "globaldeets-estate-coverage-matrix",
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-30T19:11:47.947Z",
+  "generatedAt": "2026-12-01T16:04:51.722Z",
   "policy": {
     "unknownIsHealthy": false,
     "missingIsZero": false,
@@ -85,8 +85,8 @@
         "not-applicable": 5
       },
       "history": {
-        "verified": 19,
-        "partial": 0,
+        "verified": 0,
+        "partial": 19,
         "blocked": 1,
         "awaiting-authority": 0,
         "stale": 0,
@@ -132,7 +132,7 @@
       "expired": 25,
       "unknown": 0
     },
-    "blindSpots": 73,
+    "blindSpots": 92,
     "withProducerConfirmed": 2,
     "withLastConfirmedEvent": 0,
     "surfacesNotMonitored": 12
@@ -209,6 +209,38 @@
         "aiaimate.com"
       ],
       "propertyCount": 1
+    },
+    {
+      "id": "history:partial",
+      "facet": "history",
+      "status": "partial",
+      "severity": "high",
+      "businessImpact": "high",
+      "nextAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+      "diagnosticId": "evidence:audience-stale",
+      "priorityScore": 111,
+      "properties": [
+        "globaldeets.com",
+        "culturesherpa.org",
+        "agentkagent.com",
+        "aiaimate.com",
+        "brettleeweaver.com",
+        "citizenapproved.org",
+        "cyancanoe.com",
+        "flipskillet.com",
+        "flipskillit.com",
+        "foxyana.com",
+        "gflippinv.com",
+        "goodflippinluck.com",
+        "goodflippinnews.com",
+        "goodflippinvibes.com",
+        "goodflippinyikes.com",
+        "heavymoose.com",
+        "lowertownstpaul.org",
+        "minnesotapeace.com",
+        "redleopardofstpaul.com"
+      ],
+      "propertyCount": 19
     },
     {
       "id": "history:blocked",
@@ -452,7 +484,7 @@
       "parentProperty": "heavymoose.com",
       "project": "heavymoose-listen",
       "status": "active",
-      "latestProductionDeployAt": "2026-10-30T03:58:52.49829Z",
+      "latestProductionDeployAt": "2026-12-01T00:41:26.957413Z",
       "coverage": "not-monitored",
       "finding": "Serves from the estate but is not registered, so no availability, audience or outcome evidence is collected."
     },
@@ -496,8 +528,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from globaldeets.com in 331 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from globaldeets.com in 253 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "verified",
@@ -542,14 +574,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -563,7 +595,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -573,20 +605,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "GlobalDeets owns and deploys this property; checks mirror the production verification the deploy workflow already enforces.",
           "level": "authoritative",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -599,12 +631,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -641,6 +673,23 @@
           "ownerLane": "Data / analytics",
           "diagnosticId": "measurement:audience-certification",
           "priorityScore": 122
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         },
         {
           "id": "declaration:partial",
@@ -691,8 +740,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from www.culturesherpa.org in 482 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from www.culturesherpa.org in 533 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -740,14 +789,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -761,7 +810,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -771,20 +820,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -797,12 +846,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -856,6 +905,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -890,7 +956,7 @@
           "status": "not-applicable",
           "state": "available",
           "detail": "Redirect alias: availability belongs to the destination property.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "not-applicable",
@@ -933,10 +999,10 @@
           "state": "not-applicable",
           "detail": "No published service.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -960,20 +1026,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "No declared basis",
           "level": "none",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -986,12 +1052,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [],
@@ -1026,8 +1092,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from agentkagent.com in 457 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from agentkagent.com in 137 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -1072,14 +1138,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -1093,7 +1159,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -1103,20 +1169,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -1129,12 +1195,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -1205,6 +1271,23 @@
           "ownerLane": "Property owner",
           "diagnosticId": "governance:lifecycle-undeclared",
           "priorityScore": 22
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -1238,8 +1321,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from aiaimate.com in 83 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from aiaimate.com in 138 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "verified",
@@ -1292,14 +1375,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -1313,7 +1396,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "4 of 6 applicable facets are verified."
+        "detail": "3 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -1323,20 +1406,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "The AIAIMate portal implements and documents a search API (portal/app/api/search) that the learning experience depends on; the contract is defined in source (ok: true, results array).",
           "level": "authoritative",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -1349,12 +1432,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -1391,6 +1474,23 @@
           "ownerLane": "Product + Data",
           "diagnosticId": "business-outcomes:coverage",
           "priorityScore": 100
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -1425,7 +1525,7 @@
           "status": "not-applicable",
           "state": "no-service-published",
           "detail": "No web service is published, so there is nothing to be available. Ownership intent is not declared.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "not-applicable",
@@ -1468,7 +1568,7 @@
           "state": "not-applicable",
           "detail": "No published service.",
           "windowDays": 7,
-          "probeRuns": 26,
+          "probeRuns": 24,
           "conclusiveRuns": 0,
           "expectedRuns": 28,
           "coveragePct": 0,
@@ -1495,20 +1595,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "No declared basis",
           "level": "none",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -1521,12 +1621,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -1580,7 +1680,7 @@
           "status": "not-applicable",
           "state": "no-service-published",
           "detail": "No web service is published, so there is nothing to be available. Ownership intent is not declared.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "not-applicable",
@@ -1623,7 +1723,7 @@
           "state": "not-applicable",
           "detail": "No published service.",
           "windowDays": 7,
-          "probeRuns": 26,
+          "probeRuns": 24,
           "conclusiveRuns": 0,
           "expectedRuns": 28,
           "coveragePct": 0,
@@ -1650,20 +1750,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "No declared basis",
           "level": "none",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -1676,12 +1776,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -1734,8 +1834,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from www.brettleeweaver.com in 718 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from www.brettleeweaver.com in 372 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -1780,14 +1880,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -1801,7 +1901,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -1811,20 +1911,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -1837,12 +1937,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -1896,6 +1996,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         },
         {
           "id": "declaration:partial",
@@ -1946,8 +2063,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from citizenapproved.org in 183 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from citizenapproved.org in 233 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -1992,14 +2109,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -2013,7 +2130,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -2023,20 +2140,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -2049,12 +2166,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -2110,6 +2227,23 @@
           "priorityScore": 43
         },
         {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
+        },
+        {
           "id": "declaration:partial",
           "facet": "declaration",
           "status": "partial",
@@ -2158,8 +2292,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from cyancanoe.com in 374 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from cyancanoe.com in 351 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -2211,14 +2345,14 @@
           }
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -2232,7 +2366,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -2242,20 +2376,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -2268,12 +2402,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -2327,6 +2461,23 @@
           "ownerLane": "Property owner",
           "diagnosticId": "governance:lifecycle-undeclared",
           "priorityScore": 22
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "low",
@@ -2360,8 +2511,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from flipskillet.com in 368 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from flipskillet.com in 291 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -2406,14 +2557,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -2427,7 +2578,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -2437,20 +2588,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -2463,12 +2614,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -2539,6 +2690,23 @@
           "ownerLane": "Property owner",
           "diagnosticId": "governance:lifecycle-undeclared",
           "priorityScore": 22
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -2572,8 +2740,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from flipskillit.com in 226 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from flipskillit.com in 224 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -2618,14 +2786,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -2639,7 +2807,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -2649,20 +2817,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -2675,12 +2843,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -2734,6 +2902,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -2767,8 +2952,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from foxyana.com in 71 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from foxyana.com in 197 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -2813,14 +2998,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -2834,7 +3019,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -2844,20 +3029,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -2870,12 +3055,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -2946,6 +3131,23 @@
           "ownerLane": "Property owner",
           "diagnosticId": "governance:lifecycle-undeclared",
           "priorityScore": 22
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -2980,7 +3182,7 @@
           "status": "not-applicable",
           "state": "no-service-published",
           "detail": "No web service is published, so there is nothing to be available. Ownership intent is not declared.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "not-applicable",
@@ -3023,7 +3225,7 @@
           "state": "not-applicable",
           "detail": "No published service.",
           "windowDays": 7,
-          "probeRuns": 26,
+          "probeRuns": 24,
           "conclusiveRuns": 0,
           "expectedRuns": 28,
           "coveragePct": 0,
@@ -3050,20 +3252,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "No declared basis",
           "level": "none",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -3076,12 +3278,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -3135,7 +3337,7 @@
           "status": "not-applicable",
           "state": "no-service-published",
           "detail": "No web service is published, so there is nothing to be available. Ownership intent is not declared.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "not-applicable",
@@ -3178,7 +3380,7 @@
           "state": "not-applicable",
           "detail": "No published service.",
           "windowDays": 7,
-          "probeRuns": 26,
+          "probeRuns": 24,
           "conclusiveRuns": 0,
           "expectedRuns": 28,
           "coveragePct": 0,
@@ -3205,20 +3407,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "No declared basis",
           "level": "none",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -3231,12 +3433,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -3289,8 +3491,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from gflippinv.com in 304 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from gflippinv.com in 500 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -3335,14 +3537,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -3356,7 +3558,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -3366,20 +3568,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -3392,12 +3594,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -3451,6 +3653,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -3485,7 +3704,7 @@
           "status": "blocked",
           "state": "unknown",
           "detail": "Probe was restricted by the target (edge-challenge); this vantage cannot establish availability.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "blocked",
@@ -3544,7 +3763,7 @@
           "state": "none",
           "detail": "No conclusive probe run in the last 7 days.",
           "windowDays": 7,
-          "probeRuns": 26,
+          "probeRuns": 24,
           "conclusiveRuns": 0,
           "expectedRuns": 28,
           "coveragePct": 0,
@@ -3571,20 +3790,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Routes the owner already treats as production-critical in their own monitoring (config/health-targets.json: home, /donate, /community-portal are marked critical) plus the documented /api/health endpoint.",
           "level": "authoritative",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -3597,12 +3816,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -3706,8 +3925,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from goodflippinluck.com in 98 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from goodflippinluck.com in 197 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -3755,14 +3974,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -3776,7 +3995,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -3786,20 +4005,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -3812,12 +4031,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -3871,6 +4090,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -3904,8 +4140,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from goodflippinnews.com in 373 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from goodflippinnews.com in 235 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -3953,14 +4189,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -3974,7 +4210,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -3984,20 +4220,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -4010,12 +4246,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -4069,6 +4305,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -4102,8 +4355,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from goodflippinvibes.com in 83 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from goodflippinvibes.com in 116 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -4151,14 +4404,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -4172,7 +4425,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -4182,20 +4435,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -4208,12 +4461,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -4267,6 +4520,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -4300,8 +4570,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from goodflippinyikes.com in 124 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from goodflippinyikes.com in 128 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -4346,14 +4616,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -4367,7 +4637,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -4377,20 +4647,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -4403,12 +4673,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -4479,6 +4749,23 @@
           "ownerLane": "Property owner",
           "diagnosticId": "governance:lifecycle-undeclared",
           "priorityScore": 22
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         }
       ],
       "severity": "medium",
@@ -4512,8 +4799,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from heavymoose.com in 122 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from heavymoose.com in 377 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -4558,14 +4845,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -4579,7 +4866,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -4589,20 +4876,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -4615,12 +4902,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -4674,6 +4961,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         },
         {
           "id": "declaration:partial",
@@ -4724,8 +5028,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from lowertownstpaul.org in 127 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from lowertownstpaul.org in 192 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -4770,14 +5074,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -4791,7 +5095,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -4801,20 +5105,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -4827,12 +5131,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -4886,6 +5190,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         },
         {
           "id": "declaration:partial",
@@ -4936,8 +5257,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from minnesotapeace.com in 469 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from minnesotapeace.com in 219 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "verified",
@@ -4982,14 +5303,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -5003,7 +5324,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "3 of 6 applicable facets are verified."
+        "detail": "2 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -5013,20 +5334,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "The publication sections the owner already verifies after every deploy (deploy workflow: Verify exact public URLs serve the publication build). Only route availability and page substance are checked, not volatile copy.",
           "level": "authoritative",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -5039,12 +5360,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -5081,6 +5402,23 @@
           "ownerLane": "Data / analytics",
           "diagnosticId": "measurement:audience-certification",
           "priorityScore": 122
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         },
         {
           "id": "declaration:partial",
@@ -5131,8 +5469,8 @@
         "production": {
           "status": "verified",
           "state": "available",
-          "detail": "HTTP 200 from redleopardofstpaul.com in 212 ms.",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "detail": "HTTP 200 from redleopardofstpaul.com in 197 ms.",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         "criticalPath": {
           "status": "partial",
@@ -5177,14 +5515,14 @@
           "counts28d": {}
         },
         "history": {
-          "status": "verified",
-          "state": "covered",
-          "detail": "26 of 28 expected probe runs were conclusive.",
+          "status": "partial",
+          "state": "accruing",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
           "windowDays": 7,
-          "probeRuns": 26,
-          "conclusiveRuns": 26,
+          "probeRuns": 24,
+          "conclusiveRuns": 24,
           "expectedRuns": 28,
-          "coveragePct": 93,
+          "coveragePct": 86,
           "availabilityRatio": 1
         },
         "declaration": {
@@ -5198,7 +5536,7 @@
       },
       "collection": {
         "status": "partial",
-        "detail": "2 of 6 applicable facets are verified."
+        "detail": "1 of 6 applicable facets are verified."
       },
       "freshness": {
         "availability": "fresh",
@@ -5208,20 +5546,20 @@
         "inventory": "fresh",
         "worst": "expired",
         "neverCollected": [],
-        "evidenceAsOf": "2026-11-30T19:11:47.947Z"
+        "evidenceAsOf": "2026-12-01T16:04:51.722Z"
       },
       "provenance": [
         {
           "facet": "production",
           "source": "Synthetic multi-vantage probe (2 vantages)",
-          "runId": "run-46492427681-1",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "runId": "run-46686704353-1",
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "criticalPath",
           "source": "Homepage identity baseline observed 2026-09-24. A mismatch is reported as contract drift for review, never as an outage.",
           "level": "baseline",
-          "observedAt": "2026-11-30T19:11:47.947Z"
+          "observedAt": "2026-12-01T16:04:51.722Z"
         },
         {
           "facet": "audience",
@@ -5234,12 +5572,12 @@
           "facet": "businessEvents",
           "source": "gfd-mission-control-events",
           "status": "measured",
-          "observedAt": "2026-11-30T19:12:14.606Z"
+          "observedAt": "2026-12-01T16:05:58.704Z"
         },
         {
           "facet": "inventory",
           "source": "Cloudflare API (zones + pages)",
-          "observedAt": "2026-11-30T19:11:47.948Z"
+          "observedAt": "2026-12-01T16:04:51.723Z"
         }
       ],
       "blindSpots": [
@@ -5293,6 +5631,23 @@
           "ownerLane": "Platform + property owner",
           "diagnosticId": "observability:critical-path-contracts",
           "priorityScore": 43
+        },
+        {
+          "id": "history:partial",
+          "facet": "history",
+          "status": "partial",
+          "detail": "24 of 28 expected probe runs were conclusive; history is still accruing.",
+          "severity": "info",
+          "gapSeverity": "high",
+          "scope": "estate-wide",
+          "propertyDiagnosticId": null,
+          "businessImpact": "high",
+          "nextAction": "Keep collecting; history accrues with each conclusive probe run.",
+          "diagnosticAction": "Check the Traffic Intelligence daily pipeline (traffic-intelligence-deploy workflow) for failures.",
+          "actionability": "actionable-now",
+          "ownerLane": "Data / analytics",
+          "diagnosticId": "evidence:audience-stale",
+          "priorityScore": 111
         },
         {
           "id": "declaration:partial",
