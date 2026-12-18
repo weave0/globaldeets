@@ -19,11 +19,17 @@
     ];
     const rows = Array.from(list.children);
     const href = row => row.querySelector('a')?.getAttribute('href');
-    if (!rows.some(row => href(row) === 'source-discovery.html')) {
+    const shared = [
+      ['source-discovery.html', 'Explore publishers & languages'],
+      ['source-network.html', 'Who is behind the news?'],
+      ['donate.html', 'Support GlobalDeets'],
+    ];
+    for (const [path, label] of shared) {
+      if (rows.some(row => href(row) === path)) continue;
       const row = document.createElement('li');
       const link = document.createElement('a');
-      link.href = 'source-discovery.html';
-      link.textContent = 'Explore publishers & languages';
+      link.href = path;
+      link.textContent = label;
       row.append(link);
       rows.push(row);
     }
