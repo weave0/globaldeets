@@ -235,6 +235,69 @@
   // GD-042: audit the actual, linkable selection. Never repeat a static source
   // registry number as "live" coverage. No additional requests, tracking or
   // publisher scoring are involved; the response is already governed.
+  function renderRegionBreakdown(data, linked) {
+    const summary = document.getElementById('desk-region-summary');
+    const beyond = document.getElementById('desk-beyond');
+    if (!summary || !beyond) return;
+    document.querySelectorAll('.desk-region-count').forEach(node => node.remove());
+    document.querySelectorAll('.desk-region-links a').forEach(link => link.removeAttribute('aria-description'));
+    beyond.replaceChildren();
+    beyond.hidden = true;
+    if (!data || !linked.length) {
+      summary.textContent = data ? 'No linked headlines to count in this selection.' : '';
+      return;
+    }
+
+    // Never infer a regional gap from incomplete routing, or allocate global
+    // feeds to every region. Count only the linked headlines audited below.
+    const counts = new Map(REGIONS.map(key => [key, 0]));
+    for (const item of linked) {
+      if (!counts.has(item.region)) {
+        summary.textContent = 'Some linked headlines lack a known feed region. Counts unavailable.';
+        return;
+      }
+      counts.set(item.region, counts.get(item.region) + 1);
+    }
+    const regional = REGIONS.filter(key => key !== 'global');
+    const missing = regional.filter(key => counts.get(key) === 0);
+    const globalCount = counts.get('global');
+    summary.textContent = (data.offlineCopyAt ? 'Saved copy · ' : '') +
+      'Linked headlines in this selection · ' + (regional.length - missing.length) +
+      ' of ' + regional.length + ' feed regions represented' +
+      (globalCount ? ' · ' + globalCount + ' from global feeds' : '');
+
+    for (const key of regional) {
+      const link = document.querySelector('.desk-region-links a[href="news.html?region=' + key + '"]');
+      if (!link) continue;
+      const count = counts.get(key);
+      link.append(el('span', {
+        className: 'desk-region-count', 'data-empty': count === 0, 'aria-hidden': 'true',
+      }, String(count)));
+      link.setAttribute('aria-description', count + ' linked headline' +
+        (count === 1 ? '' : 's') + ' in this selection');
+    }
+
+    const links = el('ul');
+    for (const key of missing) {
+      links.append(el('li', {}, el('a', {
+        href: 'source-discovery.html?region=' + key + '&status=all',
+      }, REGION_LABELS[key] + ' →')));
+    }
+    if (!missing.length) {
+      links.append(el('li', {}, el('a', {
+        href: 'source-discovery.html?lang=unrepresented',
+      }, 'Find more languages →')));
+    }
+    beyond.append(
+      el('h4', {}, 'Beyond this selection'),
+      el('p', { className: 'desk-caveat' }, missing.length
+        ? 'These regions have no linked headlines in this selection. Explore publishers and languages in the directory.'
+        : 'All six feed regions appear here. Explore languages outside the configured feeds.'),
+      links
+    );
+    beyond.hidden = false;
+  }
+
   function renderSelectionAudit(data, items) {
     const metrics = {
       publishers: document.getElementById('desk-audit-publishers'),
@@ -245,12 +308,14 @@
     const note = document.getElementById('desk-selection-note');
     if (!note) return;
     if (!data || !Array.isArray(items)) {
+      renderRegionBreakdown(null, []);
       Object.values(metrics).forEach(node => { if (node) node.textContent = '—'; });
       note.textContent = 'Selection evidence is unavailable. A source outage is not evidence that no reporting exists.';
       return;
     }
 
     const linked = items.filter(item => item && safeUrl(item.sourceUrl));
+    renderRegionBreakdown(data, linked);
     const publishers = new Map();
     const regions = new Set();
     for (const item of linked) {
