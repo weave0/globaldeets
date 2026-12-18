@@ -3151,3 +3151,25 @@ summary.nav-item::-webkit-details-marker {
     font-size: 0.65rem;
   }
 }
+
+body > header .nav-more-menu[data-grouped] {
+  width: min(19rem, calc(100vw - 2rem));
+  min-width: 0;
+  max-height: calc(100vh - 7rem);
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 2px solid var(--edition-accent, #7cd6d3);
+}
+.nav-section-label {
+  padding: .7rem .85rem .25rem;
+  color: var(--edition-bronze, #d5af78);
+  font-size: .69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+.nav-section-label:not(:first-child) {
+  border-top: 1px solid var(--hairline, #2a3b48);
+  margin-top: .3rem;
+}

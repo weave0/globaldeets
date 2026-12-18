@@ -156,6 +156,7 @@
                 <span class="nav-label">More</span>
               </summary>
               <ul class="nav-more-menu">
+                <li><a href="source-discovery.html">Explore publishers &amp; languages</a></li>
                 <li><a href="source-network.html">Who is behind the news?</a></li>
                 <li><a href="timeline.html">Timeline</a></li>
                 <li><a href="globe.html">Globe</a></li>
@@ -183,8 +184,15 @@
       <!-- World Desk: the useful part comes first (GD-038) -->
       <section id="world-desk" class="desk" aria-labelledby="desk-title">
         <header class="desk-header">
-          <p class="desk-eyebrow">Today</p>
-          <h1 id="desk-title" class="desk-title">World Desk</h1>
+          <div class="desk-masthead">
+            <h1 id="desk-title" tabindex="-1" class="desk-title">World Desk</h1>
+            <nav class="desk-shortcuts" aria-label="World Desk shortcuts">
+              <a href="#desk-regions-title">Regions</a>
+              <a href="timeline.html">Timeline</a>
+              <a href="source-discovery.html">Publishers &amp; languages</a>
+              <a href="#coverage-explorer">Coverage map</a>
+            </nav>
+          </div>
           <p class="desk-dateline">
             <time id="desk-date"></time>
             <span id="desk-updated" class="desk-updated" aria-live="polite"
@@ -197,6 +205,10 @@
           <div class="desk-latest">
             <div class="desk-section-head">
               <h3>Across publishers</h3>
+              <label class="desk-density">
+                <input type="checkbox" id="desk-compact" aria-controls="desk-latest" />
+                Compact view
+              </label>
               <p class="desk-note">
                 Recent reports across available publishers. Not ranked by importance.
                 <a href="news.html">See newest first</a>.
@@ -210,12 +222,15 @@
                 </noscript>
               </li>
             </ol>
-            <a class="desk-more" href="news.html">See all latest reporting →</a>
+            <div class="desk-end">
+              <a class="desk-more" href="news.html">See all latest reporting →</a>
+              <a href="#desk-title">Back to top ↑</a>
+            </div>
           </div>
 
           <aside class="desk-side" aria-label="Browse and coverage">
             <section class="desk-panel" aria-labelledby="desk-regions-title">
-              <h3 id="desk-regions-title">Browse by feed region</h3>
+              <h3 id="desk-regions-title" tabindex="-1">Browse by feed region</h3>
               <ul class="desk-region-links">
                 <li><a href="news.html?region=americas">Americas</a></li>
                 <li><a href="news.html?region=europe">Europe</a></li>
@@ -292,7 +307,7 @@
       </aside>
 
       <!-- GD-049: publisher-origin map and feed-routing explorer; not event geography -->
-      <section id="coverage-explorer" class="coverage-explorer" aria-labelledby="coverage-title">
+      <section tabindex="-1" id="coverage-explorer" class="coverage-explorer" aria-labelledby="coverage-title">
         <p class="coverage-eyebrow">Geographic intelligence · Source coverage</p>
         <h2 id="coverage-title">Explore the reporting landscape</h2>
         <p class="coverage-intro">See where monitored publishers originate, which regional feeds they belong to, and where our source portfolio has gaps. The map <strong>does not show where news events happened.</strong></p>
