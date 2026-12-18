@@ -146,7 +146,7 @@ test('homepage shows an explained publisher mix with original-source actions', a
   await expect(stories.nth(2).locator('a')).toHaveCount(0);
 
   // Region entry points deep-link into the feed.
-  await expect(page.getByRole('link', { name: 'Middle East' })).toHaveAttribute('href', 'news.html?region=middle-east');
+  await expect(page.getByRole('link', { name: 'Middle East', exact: true })).toHaveAttribute('href', 'news.html?region=middle-east');
   await expect(page.getByText('They are not the location of a story.')).toBeVisible();
 });
 
