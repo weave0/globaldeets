@@ -596,6 +596,15 @@
       message.textContent = `Our current sources have no recent stories routed to ${REGION_LABELS[currentRegion]}. That reflects our source coverage, not a lack of events.`;
       empty.append(message);
     }
+    // Keep free-text searches local. Only pass the validated region.
+    const discovery = document.createElement('a');
+    discovery.className = 'news-read-link';
+    discovery.href = 'source-discovery.html?status=all' +
+      (currentRegion === 'global' ? '' : '&region=' + encodeURIComponent(currentRegion));
+    discovery.textContent = currentRegion === 'global'
+      ? 'Browse publishers by language and region'
+      : 'Browse publishers in ' + REGION_LABELS[currentRegion];
+    empty.append(discovery);
     grid.replaceChildren(empty);
   }
 
