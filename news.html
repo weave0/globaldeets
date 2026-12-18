@@ -165,8 +165,15 @@
     <main id="main-content" role="main">
       <div class="container news-page">
         <div class="news-page-header">
-          <h1 class="news-page-title">Latest reporting</h1>
-          <p class="news-page-intro">Headlines from original publishers, newest first. Browse a feed region or view them together; stories are not ranked by importance.</p>
+          <div class="news-order-row">
+            <h1 class="news-page-title">Latest reporting</h1>
+            <select id="news-order" aria-label="Story order" aria-describedby="news-order-note">
+              <option value="latest">Newest first</option>
+              <option value="mix">Publisher mix</option>
+            </select>
+          </div>
+          <p class="news-page-intro">Browse original reporting by feed region. Stories are not ranked by importance.</p>
+          <p id="news-order-note" hidden>One headline per source before repeats. Loading more can bring new sources to the top.</p>
         </div>
 
         <!-- Reader toolbar: region and filter stay reachable; everything else is one tap away -->
