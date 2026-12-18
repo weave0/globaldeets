@@ -41,6 +41,12 @@
   let searchTerm = '';
   const EVIDENCE_FILTERS = new Set(['all', 'source-link', 'external-link', 'shared-url', 'no-resolved-link']);
   let evidenceFilter = initialEvidenceFilter();
+  let mixPublishers = false;
+  try {
+    mixPublishers = new URLSearchParams(location.search).get('order') === 'mix';
+  } catch {
+    // Keep chronological order when URL parsing is unavailable.
+  }
   let distributionData = null;
   let distributionGeneration = 0;
   let feedSourceFingerprint = null;
@@ -68,6 +74,16 @@
     renderTabs();
     bindSearch();
     bindEvidenceFilter();
+    const order = document.getElementById('news-order');
+    if (order) {
+      order.value = mixPublishers ? 'mix' : 'latest';
+      order.addEventListener('change', () => {
+        mixPublishers = order.value === 'mix';
+        syncRegionToUrl();
+        renderVisibleCards();
+        updateStatus();
+      });
+    }
     document.getElementById('news-grid')?.addEventListener('click', event => {
       const target = event.target instanceof window.Element ? event.target : event.target?.parentElement;
       const link = target?.closest?.('a.news-context-link');
@@ -120,6 +136,8 @@
       else url.searchParams.set('region', currentRegion);
       if (evidenceFilter === 'all') url.searchParams.delete('signal');
       else url.searchParams.set('signal', evidenceFilter);
+      if (mixPublishers) url.searchParams.set('order', 'mix');
+      else url.searchParams.delete('order');
       history.replaceState(history.state, '', url);
     } catch {
       // Shareable URLs are a convenience; the feed works without them.
@@ -839,7 +857,7 @@
   }
 
   function getVisibleItems() {
-    return allItems.filter(item => {
+    const matches = allItems.filter(item => {
       if (!matchesEvidenceFilter(item)) return false;
       return !searchTerm || [item.headline, item.summary, item.source, item.region]
         .filter(Boolean)
@@ -847,9 +865,25 @@
         .toLowerCase()
         .includes(searchTerm);
     });
+    if (!mixPublishers) return matches;
+
+    // Each round preserves feed order. A publisher's second match enters
+    // round two, and so on. Unidentified reports share one fallback queue.
+    const seen = new Map();
+    const rounds = [];
+    for (const item of matches) {
+      const key = item.sourceId || null;
+      const round = seen.get(key) || 0;
+      if (!rounds[round]) rounds[round] = [];
+      rounds[round].push(item);
+      seen.set(key, round + 1);
+    }
+    return rounds.flat();
   }
 
   function updateStatus() {
+    const note = document.getElementById('news-order-note');
+    if (note) note.hidden = !mixPublishers;
     const status = document.getElementById('news-status');
     updateFreshness();
     if (!status) return;
@@ -865,7 +899,10 @@
     const visibleItems = getVisibleItems();
     const searchNote = (searchTerm || evidenceFilter !== 'all')
       ? ` · ${visibleItems.length} matching loaded-story filters` : '';
-    status.textContent = `${allItems.length} of ${total} stories${searchNote}`;
+    const count = new Set(visibleItems.map(item => item.sourceId).filter(Boolean)).size;
+    const mixNote = mixPublishers
+      ? ` · ${count} identified source${count === 1 ? '' : 's'} in view` : '';
+    status.textContent = `${allItems.length} of ${total} stories${searchNote}${mixNote}`;
   }
 
   // Publication time lives on each card; this line states only when this page retrieved the feed
