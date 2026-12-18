@@ -281,7 +281,7 @@
     for (const key of missing) {
       links.append(el('li', {}, el('a', {
         href: 'source-discovery.html?region=' + key + '&status=all',
-      }, REGION_LABELS[key] + ' →')));
+      }, REGION_LABELS[key] + ' publishers →')));
     }
     if (!missing.length) {
       links.append(el('li', {}, el('a', {
