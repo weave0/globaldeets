@@ -13,7 +13,10 @@ async function openDesk(page, regions, offline = false) {
     if (url.searchParams.get('mode') !== 'diverse') return route.fulfill({ json: {} });
     if (regions.includes('outage')) return route.fulfill({ status: 503 });
     return route.fulfill({
-      headers: offline ? { 'X-GlobalDeets-Offline-Copy': new Date().toISOString() } : {},
+      headers: offline ? {
+        'Access-Control-Expose-Headers': 'X-GlobalDeets-Offline-Copy',
+        'X-GlobalDeets-Offline-Copy': new Date().toISOString(),
+      } : {},
       json: { items, total: 240 },
     });
   });
