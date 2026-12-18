@@ -7,9 +7,48 @@
 (function () {
   'use strict';
 
+  // Enhance the existing links in place so each page keeps its current-page
+  // marker, native disclosure and no-script navigation.
+  function groupLinks(menu) {
+    const list = menu.querySelector('.nav-more-menu');
+    if (!list || list.dataset.grouped) return;
+    const groups = [
+      ['Reporting', ['timeline.html', 'globe.html', 'worldmap.html']],
+      ['Sources & evidence', ['source-discovery.html', 'source-network.html', 'knowledge.html', '/observatory/coverage/']],
+      ['GlobalDeets', []],
+    ];
+    const rows = Array.from(list.children);
+    const href = row => row.querySelector('a')?.getAttribute('href');
+    if (!rows.some(row => href(row) === 'source-discovery.html')) {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = 'source-discovery.html';
+      link.textContent = 'Explore publishers & languages';
+      row.append(link);
+      rows.push(row);
+    }
+    const buckets = groups.map(() => []);
+    for (const row of rows) {
+      const index = groups.findIndex(([, links]) => links.includes(href(row)));
+      buckets[index < 0 ? groups.length - 1 : index].push(row);
+    }
+    const fragment = document.createDocumentFragment();
+    buckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      const title = document.createElement('li');
+      title.className = 'nav-section-label';
+      title.setAttribute('role', 'presentation');
+      title.textContent = groups[index][0];
+      fragment.append(title, ...bucket);
+    });
+    list.replaceChildren(fragment);
+    list.dataset.grouped = 'true';
+  }
+
   function init() {
     const menus = document.querySelectorAll('details.nav-more');
     menus.forEach(menu => {
+      groupLinks(menu);
       const toggle = menu.querySelector('summary');
       menu.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || !menu.open) return;
