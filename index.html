@@ -216,7 +216,8 @@
           <aside class="desk-side" aria-label="Browse and coverage">
             <section class="desk-panel" aria-labelledby="desk-regions-title">
               <h3 id="desk-regions-title">Browse by feed region</h3>
-              <ul class="desk-region-links">
+              <p id="desk-region-summary" class="desk-caveat" role="status"></p>
+              <ul class="desk-region-links" aria-describedby="desk-region-summary">
                 <li><a href="news.html?region=americas">Americas</a></li>
                 <li><a href="news.html?region=europe">Europe</a></li>
                 <li><a href="news.html?region=asia">Asia</a></li>
@@ -227,6 +228,7 @@
               <p class="desk-caveat">
                 Feed regions group publishers. They are not the location of a story.
               </p>
+              <div id="desk-beyond" hidden></div>
             </section>
 
             <section
