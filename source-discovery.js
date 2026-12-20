@@ -15,6 +15,24 @@
     try { return new Intl.DisplayNames(['en'],{type:'language'}).of(code) || code; }
     catch { return code; }
   };
+  // Let readers find a language using its own name, even on an English device.
+  const languageLabels = new Map();
+  function bilingualName(code) {
+    if (!languageLabels.has(code)) {
+      const english = langName(code);
+      let native = english;
+      try {
+        if (Intl.DisplayNames.supportedLocalesOf([code]).length) {
+          native = new Intl.DisplayNames([code], {type:'language'}).of(code) || english;
+        }
+      } catch { /* Keep English labels on browsers without locale data. */ }
+      languageLabels.set(code, native.toLowerCase() === english.toLowerCase() ? english : english + ' · ' + native);
+    }
+    return languageLabels.get(code);
+  }
+  // Strip Latin accents only. Other scripts rely on combining vowels and marks.
+  const searchKey = value => value.toLowerCase().normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
   const countryName = code => {
     try { return new Intl.DisplayNames(['en'],{type:'region'}).of(code) || code; }
     catch { return code; }
@@ -91,7 +109,7 @@
     article.dataset.status = entry.status; article.dataset.sourceId = entry.id;
     article.append(el('p',entry.status==='monitored'?'Configured feed':entry.status==='research'?'Feed research only':'Direct link only','discovery-label'),
       el('h4',entry.name),
-      el('p',(entry.status==='monitored'?'Feed language: ':'Website / listed edition language: ')+entry.languages.map(langName).join(', ')),
+      el('p',(entry.status==='monitored'?'Feed language: ':'Website / listed edition language: ')+entry.languages.map(bilingualName).join(', ')),
       el('p',entry.status==='monitored'?'Publisher origin: '+(entry.country?countryName(entry.country):'not recorded')+' · Scope: '+entry.focus:'Coverage focus: '+entry.focus),
       el('p',entry.note));
     if (entry.relatedSourceId) article.append(link('/source-network.html?source='+encodeURIComponent(entry.relatedSourceId),'Related monitored publisher',null,false));
@@ -129,7 +147,7 @@
   }
   function render() {
     if (!data) return;
-    const q=search.value.trim().toLocaleLowerCase('en');
+    const q=searchKey(search.value.trim());
     const feedLangs=new Set(data.feedLanguages);
     const found=data.entries.filter(entry => {
       const st=filter.value;
@@ -137,8 +155,8 @@
       if (region.value!=='all' && entry.region!==region.value) return false;
       if (language.value==='unrepresented' && !entry.languages.some(lang=>!feedLangs.has(lang))) return false;
       if (!['all','unrepresented'].includes(language.value) && !entry.languages.includes(language.value)) return false;
-      return !q || [entry.name,entry.focus,entry.country?countryName(entry.country):'',entry.note,...entry.languages.map(langName)]
-        .join(' ').toLocaleLowerCase('en').includes(q);
+      return !q || searchKey([entry.name,entry.focus,entry.country?countryName(entry.country):'',entry.note,
+        ...entry.languages.map(bilingualName)].join(' ')).includes(q);
     });
     root.replaceChildren();
     byId('discovery-status').textContent=found.length+' matching directory record'+(found.length===1?'':'s')+
@@ -193,11 +211,12 @@
       byId('discovery-research').textContent=String(next.counts.research);
       byId('discovery-direct').textContent=String(next.counts.linkOnly);
       byId('discovery-gap').textContent='Configured feed languages: '+[...configured].sort((a,b)=>b[1]-a[1]).map(([lang,n])=>langName(lang)+' '+n).join(' · ')+'. Website languages below are not additional feeds.';
-      byId('discovery-review').textContent='Navigation-link research reviewed '+next.reviewedAt+'. Rights and feed health remain separate.';
+      byId('discovery-review').textContent='Latest directory additions reviewed '+next.reviewedAt+'. Rights and feed health remain separate.';
       const codes=[...new Set(next.entries.flatMap(entry=>entry.languages))].sort((a,b)=>langName(a).localeCompare(langName(b)));
+      byId('discovery-gap').textContent += ' Directory languages including listed editions · ' + codes.length + '.';
       language.replaceChildren(el('option','All languages'),el('option','Not in configured feeds'));
       language.options[0].value='all';language.options[1].value='unrepresented';
-      for(const code of codes){const option=el('option',langName(code));option.value=code;language.append(option);}
+      for(const code of codes){const option=el('option',bilingualName(code));option.value=code;language.append(option);}
       const params=new URLSearchParams(location.search);
       region.value=REGIONS.has(params.get('region'))?params.get('region'):'all';
       language.value=['unrepresented',...codes].includes(params.get('lang'))?params.get('lang'):'all';
