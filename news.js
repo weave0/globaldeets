@@ -837,7 +837,7 @@
   function updatePick(button) {
     const selected = picks.has(button.dataset.pick);
     button.setAttribute('aria-pressed', String(selected));
-    button.textContent = selected ? '✓ Selected' : '+ Compare';
+    button.textContent = selected ? '✓ Compare' : '+ Compare';
     button.disabled = !selected && picks.size >= limit;
   }
 
@@ -856,7 +856,8 @@
     button.className = 'compare-add';
     button.type = 'button';
     button.dataset.pick = key;
-    button.setAttribute('aria-label', 'Compare ' + (item.headline || 'untitled report') + ' from ' + (item.source || 'unnamed source'));
+    button.setAttribute('aria-label', 'Compare report');
+    button.setAttribute('aria-description', (item.headline || 'untitled report') + ' from ' + (item.source || 'unnamed source'));
     updatePick(button);
     button.addEventListener('click', () => {
       if (picks.has(key)) picks.delete(key);
