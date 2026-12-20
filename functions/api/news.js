@@ -284,6 +284,7 @@ export async function applyAdmissionPolicy(items, contract = null) {
       sourceId,
       sourceUrl: item.sourceUrl,
       published: item.published,
+      ...(item.feedDated === true ? { feedDated: true } : {}),
       region: item.region,
       lang: item.lang,
       translated: Boolean(item.translated),
@@ -676,11 +677,15 @@ function parseRSS(xml, sourceName, region, lang = 'en') {
     if (!title || !link) continue;
     if (!link.startsWith('https://') && !link.startsWith('http://')) continue;
 
+    // Preserve retrieval-time sorting for legacy feeds, but never use
+    // that fallback as evidence of publication since a reader's visit.
     let published = new Date().toISOString();
+    let feedDated = false;
     if (pubDate) {
       const parsed = new Date(pubDate);
       if (!isNaN(parsed.getTime())) {
         published = parsed.toISOString();
+        feedDated = true;
       }
     }
 
@@ -691,6 +696,7 @@ function parseRSS(xml, sourceName, region, lang = 'en') {
       source: sourceName,
       sourceUrl: link,
       published,
+      feedDated,
       region,
       lang,
       translated: false,
