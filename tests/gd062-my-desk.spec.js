@@ -19,7 +19,7 @@ test('preferences combine, survive reload, stay out of normal feed and can be er
   const cards = page.locator('.news-headline');
   await page.getByLabel('Asia', { exact: true }).check();
   await page.getByLabel('Maple', { exact: true }).check();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.locator('#my-toggle').click();
   await expect(cards).toHaveText(['Mango report', 'Maple report']);
   await page.reload();
@@ -27,7 +27,7 @@ test('preferences combine, survive reload, stay out of normal feed and can be er
   await page.locator('#news-search').fill('Lime');
   await page.getByRole('button', { name: 'Turn off My World Desk' }).click();
   await expect(cards).toHaveText(['Lime report']);
-  await page.goto('/news.html');
+  await page.reload();
   await expect(cards).toHaveCount(3);
   await page.locator('#my-desk summary').click();
   await expect(page.getByLabel('Maple', { exact: true })).toBeChecked();
