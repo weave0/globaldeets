@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const key = 'globaldeets.visits.v1';
 const report = (sourceId, region, published) => ({
-  sourceId, source: sourceId.toUpperCase(), region, published,
+  feedDated: sourceId !== 'fallback', sourceId, source: sourceId.toUpperCase(), region, published,
   sourceUrl: 'https://example.org/' + sourceId, headline: sourceId + ' headline',
 });
 const baseline = () => ({
@@ -19,7 +19,7 @@ async function mock(page, mode = 'online') {
     const items = mode === 'empty' ? [] : url.searchParams.get('offset') !== '0'
       ? [report('late', 'europe', recent)]
       : [report('fresh', 'africa', recent), report('old', 'asia', '2021-02-01T00:00:00Z'),
-        report('future', 'asia', '2099-01-01T00:00:00Z'), report('undated', 'global', null)];
+        report('future', 'asia', '2099-01-01T00:00:00Z'), report('fallback', 'global', recent)];
     return route.fulfill({ json: { items, total: 5, offlineCopyAt: mode === 'offline' ? recent : null } });
   });
 }
