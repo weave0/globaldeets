@@ -600,3 +600,18 @@ test('unadmitted source items cannot enter even the headline-link consumer paylo
   assert.equal(items.length, 1);
   assert.equal(items[0].sourceId, 'npr');
 });
+
+test('catch-up distinguishes supplied RSS dates from missing and invalid fallback dates', async t => {
+  const previous = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previous; });
+  globalThis.fetch = async () => new Response('<rss><channel>' +
+    ['Wed, 02 Sep 2026 00:00:00 GMT', 'unknown', ''].map((date, i) =>
+      '<item><title>Report ' + i + '</title><link>https://example.com/' + i + '</link>' +
+      (date ? '<pubDate>' + date + '</pubDate>' : '') + '</item>').join('') +
+    '</channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
+  const { items } = await newsModule.fetchAllSources([
+    { name: 'DW', url: 'https://example.com/feed', region: 'europe', lang: 'en' },
+  ]);
+  assert.equal(items.length, 3);
+  assert.deepEqual(items.filter(item => item.feedDated).map(item => item.headline), ['Report 0']);
+});
