@@ -16,19 +16,20 @@
     catch { return code; }
   };
   // Let readers find a language using its own name, even on an English device.
-  const languageLabels = new Map();
+  // Browser locale bundles vary. Keep directory language names discoverable
+  // even if Intl.DisplayNames cannot load the requested native locale.
+  const localNames = new Map(Object.entries({
+    am:'አማርኛ', ar:'العربية', bn:'বাংলা', en:'English', es:'Español',
+    fa:'فارسی', fr:'Français', ha:'Hausa', hi:'हिन्दी', id:'Bahasa Indonesia',
+    ig:'Igbo', ja:'日本語', mi:'Te reo Māori', ml:'മലയാളം', ms:'Bahasa Melayu',
+    ne:'नेपाली', pt:'Português', si:'සිංහල', so:'Soomaali', sw:'Kiswahili',
+    ta:'தமிழ்', th:'ไทย', tl:'Tagalog', tpi:'Tok Pisin', uk:'Українська',
+    ur:'اردو', vi:'Tiếng Việt', yo:'Yorùbá', zh:'中文', zu:'isiZulu',
+  }));
   function bilingualName(code) {
-    if (!languageLabels.has(code)) {
-      const english = langName(code);
-      let native = english;
-      try {
-        if (Intl.DisplayNames.supportedLocalesOf([code]).length) {
-          native = new Intl.DisplayNames([code], {type:'language'}).of(code) || english;
-        }
-      } catch { /* Keep English labels on browsers without locale data. */ }
-      languageLabels.set(code, native.toLowerCase() === english.toLowerCase() ? english : english + ' · ' + native);
-    }
-    return languageLabels.get(code);
+    const english = langName(code);
+    const native = localNames.get(code) || english;
+    return native.toLowerCase() === english.toLowerCase() ? english : english + ' · ' + native;
   }
   // Strip Latin accents only. Other scripts rely on combining vowels and marks.
   const searchKey = value => value.toLowerCase().normalize('NFD')
