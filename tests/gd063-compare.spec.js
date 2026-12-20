@@ -96,7 +96,7 @@ test('only exact live distribution pairs get a shared evidence note', async ({ p
   await pick.first().click();
   await page.locator('#compare-open').click();
   await expect(evidence).toContainText('distribution relationship');
-  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await page.evaluate(() => window.dispatchEvent(new window.Event('offline')));
   await expect(evidence).not.toContainText('distribution relationship');
   await expect(page.locator('#compare-dialog .news-distribution-context')).toHaveCount(0);
 });
