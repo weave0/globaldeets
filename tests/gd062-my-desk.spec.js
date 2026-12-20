@@ -46,3 +46,18 @@ test('blocked storage still supports temporary choices', async ({ page }) => {
   await page.locator('#my-toggle').click();
   await expect(page.locator('.news-headline')).toHaveText(['Lime report']);
 });
+
+test('short phone keeps both closed controls on one line and expands preferences across the reader', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/news.html');
+  const personal = page.locator('#my-desk summary');
+  const coverage = page.locator('#news-sources-coverage summary');
+  await expect(personal).toBeVisible();
+  const left = await personal.boundingBox();
+  const right = await coverage.boundingBox();
+  expect(left.y).toBeCloseTo(right.y, 0);
+  expect(left.height).toBeGreaterThanOrEqual(44);
+  expect(right.height).toBeGreaterThanOrEqual(44);
+  await personal.click();
+  expect((await personal.boundingBox()).width).toBeGreaterThan(left.width * 1.8);
+});
