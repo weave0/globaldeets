@@ -69,7 +69,109 @@
   // Coverage context shows "unavailable" only after both of its inputs have actually settled.
   const coverageSettled = { coverage: false, admission: false };
 
+  const preferences = new Set();
+  let personal = false;
+
+  function drawChoices(id, choices) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    if (!choices.length) {
+      box.textContent = 'Publisher list unavailable. Region choices still work.';
+      return;
+    }
+    box.replaceChildren(...choices.map(([value, name]) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = value;
+      input.checked = preferences.has(value);
+      label.append(input, name);
+      return label;
+    }));
+  }
+
+  function refreshDesk() {
+    const toggle = document.getElementById('my-toggle');
+    if (!toggle) return;
+    toggle.disabled = !preferences.size;
+    toggle.textContent = personal ? 'Show all stories' : 'Show my stories';
+    document.getElementById('my-desk-state').textContent = preferences.size
+      ? (personal ? ' · On · ' : ' · ') + preferences.size + ' selected' : '';
+  }
+
+  function setPersonal(on) {
+    personal = on && preferences.size > 0;
+    const panel = document.getElementById('my-desk');
+    if (panel) {
+      panel.open = false;
+      panel.querySelector('summary').focus({ preventScroll: true });
+    }
+    try {
+      const url = new URL(location.href);
+      url.hash = personal ? 'my-desk' : '';
+      history.replaceState(history.state, '', url);
+    } catch { /* Filtering can still work without history. */ }
+    refreshDesk();
+    renderVisibleCards();
+    updateStatus();
+  }
+
+  function bindDesk() {
+    const panel = document.getElementById('my-desk');
+    if (!panel) return;
+    const key = 'globaldeets.desk.v1';
+    const status = document.getElementById('my-storage');
+    const unavailable = 'Storage unavailable. Changes apply to this page only.';
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(saved)) {
+        for (const value of saved) {
+          if (typeof value === 'string' && (/^publisher:[a-z0-9-]{1,100}$/.test(value) ||
+            REGIONS.slice(1).some(region => value === 'region:' + region))) preferences.add(value);
+        }
+      }
+    } catch { status.textContent = unavailable; }
+
+    function save() {
+      try {
+        if (preferences.size) localStorage.setItem(key, JSON.stringify([...preferences]));
+        else localStorage.removeItem(key);
+        status.textContent = preferences.size ? 'Saved in this browser.' : 'Choices cleared.';
+      } catch { status.textContent = unavailable; }
+      if (personal && !preferences.size) setPersonal(false);
+      else {
+        refreshDesk();
+        if (personal) {
+          renderVisibleCards();
+          updateStatus();
+        }
+      }
+    }
+
+    drawChoices('my-regions', REGIONS.slice(1).map(region => ['region:' + region, REGION_LABELS[region]]));
+    panel.hidden = false;
+    if (location.hash === '#my-desk') {
+      personal = preferences.size > 0;
+      panel.open = !personal;
+    }
+    panel.addEventListener('change', event => {
+      const input = event.target;
+      if (input.type !== 'checkbox') return;
+      if (input.checked) preferences.add(input.value);
+      else preferences.delete(input.value);
+      save();
+    });
+    document.getElementById('my-toggle').addEventListener('click', () => setPersonal(!personal));
+    document.getElementById('my-reset').addEventListener('click', () => {
+      preferences.clear();
+      panel.querySelectorAll('input').forEach(input => { input.checked = false; });
+      save();
+    });
+    refreshDesk();
+  }
+
   function init() {
+    bindDesk();
     installReaderBridgeStyles();
     renderTabs();
     bindSearch();
@@ -286,6 +388,10 @@
       if (count) count.textContent = 'Source inventory temporarily unavailable';
       console.warn('GlobalDeets source inventory unavailable:', sourcesResult.reason);
     }
+    drawChoices('my-publishers', [...sourceById.values()]
+      .filter(source => source.name && /^[a-z0-9-]{1,100}$/.test(source.sourceId || ''))
+      .map(source => ['publisher:' + source.sourceId, String(source.name)])
+      .sort((a, b) => a[1].localeCompare(b[1])));
     renderVisibleCards();
   }
 
@@ -558,7 +664,14 @@
     const empty = document.createElement('div');
     empty.className = 'news-empty';
     const message = document.createElement('p');
-    if (evidenceFilter !== 'all' && allItems.length) {
+    if (personal && allItems.length) {
+      message.textContent = 'No loaded stories match My World Desk and the current filters. Try loading more or turn off My World Desk.';
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.textContent = 'Turn off My World Desk';
+      clear.addEventListener('click', () => setPersonal(false));
+      empty.append(message, clear);
+    } else if (evidenceFilter !== 'all' && allItems.length) {
       empty.dataset.state = 'no-evidence-matches';
       message.textContent = 'No loaded stories match this evidence lens and search. This does not establish that the signal is absent from other reports or older snapshots.';
       const clear = document.createElement('button');
@@ -867,6 +980,8 @@
 
   function getVisibleItems() {
     const matches = allItems.filter(item => {
+      if (personal && !preferences.has('region:' + item.region) &&
+        !preferences.has('publisher:' + item.sourceId)) return false;
       if (!matchesEvidenceFilter(item)) return false;
       return !searchTerm || [item.headline, item.summary, item.source, item.region]
         .filter(Boolean)
@@ -906,7 +1021,7 @@
     }
     const total = window.__globalDeetsNewsTotal ?? '?';
     const visibleItems = getVisibleItems();
-    const searchNote = (searchTerm || evidenceFilter !== 'all')
+    const searchNote = (personal || searchTerm || evidenceFilter !== 'all')
       ? ` · ${visibleItems.length} matching loaded-story filters` : '';
     const count = new Set(visibleItems.map(item => item.sourceId).filter(Boolean)).size;
     const mixNote = mixPublishers
