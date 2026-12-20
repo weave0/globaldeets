@@ -64,3 +64,39 @@ test('narrow comparison fits and never stores a reading history', async ({ page 
   await expect(page.locator('#compare-bar')).toBeHidden();
   await expect(page.locator('.compare-add[aria-pressed="true"]')).toHaveCount(0);
 });
+
+test('only exact live distribution pairs get a shared evidence note', async ({ page }) => {
+  const origin = { sourceId: 'ap', url: 'https://apnews.com/article/test-origin' };
+  const republication = { sourceId: 'guardian', url: 'https://www.theguardian.com/test-copy' };
+  const sourceFingerprint = 'test-fingerprint';
+  const records = [{
+    id: 'test-pair', status: 'active', relation: 'wire-attributed-version',
+    title: 'Reviewed pair', evidenceSummary: 'Attribution checked in both reports.',
+    publishedOn: '2026-01-01', reviewedAt: '2026-01-03', origin, republication,
+  }];
+  const items = [origin, republication, { ...origin, url: origin.url + '?other=1' }]
+    .map(({ sourceId, url }) => ({ source: sourceId, sourceId, sourceUrl: url, headline: 'Similar headline' }));
+  await page.route('**/api/news**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/news/syndication') return route.fulfill({ json: {
+      schemaVersion: 1, scope: 'reviewed-article-pairs-only', validation: { valid: true },
+      sourceFingerprint, records,
+    } });
+    return route.fulfill({ json: path === '/api/news' ? { sourceFingerprint, items, total: 3 } : {} });
+  });
+  await page.reload();
+  await expect(page.locator('#news-grid .news-distribution-context')).toHaveCount(2);
+  const pick = page.locator('.compare-add');
+  await pick.nth(1).click();
+  await pick.nth(2).click();
+  await page.locator('#compare-open').click();
+  const evidence = page.locator('#compare-evidence');
+  await expect(evidence).not.toContainText('distribution relationship');
+  await page.keyboard.press('Escape');
+  await pick.first().click();
+  await page.locator('#compare-open').click();
+  await expect(evidence).toContainText('distribution relationship');
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await expect(evidence).not.toContainText('distribution relationship');
+  await expect(page.locator('#compare-dialog .news-distribution-context')).toHaveCount(0);
+});
