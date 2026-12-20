@@ -145,6 +145,16 @@ test('mobile news reader fits and keeps evidence controls usable', async ({ page
 
   await expect(page.getByRole('heading', { name: /Latest reporting/i })).toBeVisible();
   await expect(page.locator('#news-grid .news-card')).toHaveCount(3);
+  const order = page.locator('#news-order');
+  await expectPracticalTouchTarget(order);
+  await order.selectOption('mix');
+  await expect(page.locator('#news-order-note')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.locator('#news-search').fill('no-match-987654321');
+  await expect(page.locator('.news-empty a')).toHaveAttribute('href', 'source-discovery.html?status=all');
+  await page.locator('.news-empty button').click();
+  await expect(page.locator('#news-grid .news-card')).toHaveCount(3);
+  await order.selectOption('latest');
   // Coverage detail sits behind the "Sources & coverage" disclosure so stories come first.
   const disclosureToggle = page.locator('#news-sources-coverage summary');
   await expectPracticalTouchTarget(disclosureToggle);
