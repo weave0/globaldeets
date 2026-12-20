@@ -208,6 +208,19 @@
         </p>
         <div id="news-alerts" class="news-alerts" role="status"></div>
 
+        <details id="my-desk" class="news-disclosure" hidden>
+          <summary>My World Desk <span id="my-desk-state"></span></summary>
+          <div class="news-disclosure-body">
+            <p>Choose any feed region or publisher. A match in either group counts. Search and evidence filters still apply to loaded stories.</p>
+            <fieldset><legend>Feed regions</legend><div id="my-regions"></div></fieldset>
+            <fieldset><legend>Publishers</legend><div id="my-publishers">Loading publishers…</div></fieldset>
+            <div class="my-actions">
+              <button type="button" id="my-toggle">Show my stories</button>
+              <button type="button" id="my-reset">Forget choices</button>
+            </div>
+            <p id="my-storage" role="status">Choices save automatically in this browser. No account required.</p>
+          </div>
+        </details>
         <details id="news-sources-coverage" class="news-disclosure">
           <summary>Sources &amp; coverage</summary>
           <div class="news-disclosure-body">
