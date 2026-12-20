@@ -875,3 +875,15 @@
 #my-desk .my-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 #my-desk button:disabled { opacity: .6; cursor: default; }
 #my-storage { color: var(--ink-soft); margin-top: .65rem; }
+
+.reader-panels { display: flex; flex-wrap: wrap; column-gap: .45rem; }
+.reader-panels > details { flex: 1 1 8rem; min-width: 0; }
+.reader-panels > details[open] { flex-basis: 100%; }
+body.gd-editorial .reader-panels .news-disclosure > summary {
+  padding: .3rem .5rem;
+  flex-wrap: wrap;
+  column-gap: .25rem;
+}
+@media (max-width: 420px) {
+  body.gd-editorial .reader-panels .news-disclosure > summary { font-size: .76rem; }
+}
