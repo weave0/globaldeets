@@ -4,7 +4,7 @@ import { SOURCE_PROVENANCE, validateSourceProvenance } from './news-source-prove
 import { SOURCE_ADMISSIONS, SOURCE_RESEARCH_CANDIDATES, ADMISSION_FINGERPRINT, validateSourceAdmissions } from './news-source-admission.js';
 
 export const DISCOVERY_VERSION = 'gd056-discovery-v1';
-export const DISCOVERY_REVIEW_DATE = '2026-11-25';
+export const DISCOVERY_REVIEW_DATE = '2026-12-19';
 const REGIONS = new Set(['global', 'africa', 'americas', 'asia', 'europe', 'middle-east', 'pacific']);
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANGUAGE = /^[a-z]{2,3}$/;
@@ -144,6 +144,327 @@ export const RESEARCH_DISCOVERY = Object.freeze([
   }
 ]);
 export const DIRECT_DISCOVERY = Object.freeze([
+  {
+    "id": "kbc-swahili",
+    "name": "KBC Swahili",
+    "region": "africa",
+    "focus": "Kenya",
+    "languages": [
+      "sw"
+    ],
+    "url": "https://kiswahili.kbc.co.ke/",
+    "note": "Kiswahili coverage of Kenyan public affairs and international news.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://kiswahili.kbc.co.ke/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "garowe-online",
+    "name": "Garowe Online",
+    "region": "africa",
+    "focus": "Somalia / Puntland",
+    "languages": [
+      "so"
+    ],
+    "url": "https://www.garoweonline.com/so",
+    "note": "Somali news from Puntland and other parts of Somalia, with a separate world section.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.garoweonline.com/so"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "isolezwe",
+    "name": "Isolezwe",
+    "region": "africa",
+    "focus": "South Africa",
+    "languages": [
+      "zu"
+    ],
+    "url": "https://isolezwe.co.za/",
+    "note": "isiZulu reporting on current affairs, community life and sport.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://isolezwe.co.za/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "legit-hausa",
+    "name": "Legit Hausa",
+    "region": "africa",
+    "focus": "Nigeria",
+    "languages": [
+      "ha"
+    ],
+    "url": "https://hausa.legit.ng/",
+    "note": "Hausa edition covering Nigerian politics, business and everyday life.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://hausa.legit.ng/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "ojo-publico",
+    "name": "OjoPúblico",
+    "region": "americas",
+    "focus": "Peru / Latin America",
+    "languages": [
+      "es"
+    ],
+    "url": "https://ojo-publico.com/",
+    "note": "Investigations and fact-checking in Spanish, with a focus on Peru.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://ojo-publico.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "agencia-publica",
+    "name": "Agência Pública",
+    "region": "americas",
+    "focus": "Brazil / Latin America",
+    "languages": [
+      "pt"
+    ],
+    "url": "https://apublica.org/",
+    "note": "Brazilian investigations and special reporting in Portuguese.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://apublica.org/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "la-silla-vacia",
+    "name": "La Silla Vacía",
+    "region": "americas",
+    "focus": "Colombia / Latin America",
+    "languages": [
+      "es"
+    ],
+    "url": "https://www.lasillavacia.com/",
+    "note": "Colombian political reporting, profiles and analysis of power.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.lasillavacia.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "primicias-ecuador",
+    "name": "Primicias",
+    "region": "americas",
+    "focus": "Ecuador / Latin America",
+    "languages": [
+      "es"
+    ],
+    "url": "https://www.primicias.ec/",
+    "note": "Spanish-language reporting on Ecuador, including politics and the economy.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.primicias.ec/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "daily-thanthi",
+    "name": "Daily Thanthi · தினத்தந்தி",
+    "region": "asia",
+    "focus": "Tamil Nadu, India / South Asia",
+    "languages": [
+      "ta"
+    ],
+    "url": "https://www.dailythanthi.com/",
+    "note": "Tamil reporting on Tamil Nadu, India and international affairs.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.dailythanthi.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "lankadeepa",
+    "name": "Lankadeepa · ලංකාදීප",
+    "region": "asia",
+    "focus": "Sri Lanka / South Asia",
+    "languages": [
+      "si"
+    ],
+    "url": "https://www.lankadeepa.lk/",
+    "note": "Sinhala reporting on Sri Lankan politics and daily news.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.lankadeepa.lk/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "daily-jang",
+    "name": "Daily Jang · روزنامہ جنگ",
+    "region": "asia",
+    "focus": "Pakistan / South Asia",
+    "languages": [
+      "ur"
+    ],
+    "url": "https://jang.com.pk/",
+    "note": "Urdu-language coverage of Pakistan and international affairs.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://jang.com.pk/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "manorama-online",
+    "name": "Manorama Online · മനോരമ",
+    "region": "asia",
+    "focus": "Kerala, India / South Asia",
+    "languages": [
+      "ml"
+    ],
+    "url": "https://www.manoramaonline.com/",
+    "note": "Malayalam news from Kerala, with local reporting and politics.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.manoramaonline.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "matichon",
+    "name": "Matichon · มติชน",
+    "region": "asia",
+    "focus": "Thailand / Southeast Asia",
+    "languages": [
+      "th"
+    ],
+    "url": "https://www.matichon.co.th/",
+    "note": "Thai-language reporting on national affairs and politics.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.matichon.co.th/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "malaysiakini-malay",
+    "name": "Malaysiakini",
+    "region": "asia",
+    "focus": "Malaysia / Southeast Asia",
+    "languages": [
+      "ms"
+    ],
+    "url": "https://www.malaysiakini.com/my",
+    "note": "Malay edition covering Malaysian public affairs. Some articles may require a subscription.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.malaysiakini.com/my"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "balitambayan",
+    "name": "GMA Balitambayan",
+    "region": "asia",
+    "focus": "Philippines / Southeast Asia",
+    "languages": [
+      "tl"
+    ],
+    "url": "https://www.gmanetwork.com/news/balitambayan/",
+    "note": "Tagalog news and features from the Philippines, including video.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.gmanetwork.com/news/balitambayan/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "detikcom",
+    "name": "detikcom",
+    "region": "asia",
+    "focus": "Indonesia / Southeast Asia",
+    "languages": [
+      "id"
+    ],
+    "url": "https://www.detik.com/",
+    "note": "Indonesian-language national news and regional sections.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.detik.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "wantok-niuspepa",
+    "name": "Wantok Niuspepa",
+    "region": "pacific",
+    "focus": "Papua New Guinea",
+    "languages": [
+      "tpi",
+      "en"
+    ],
+    "url": "https://www.wantokniuspepa.com/",
+    "note": "Articles in Tok Pisin and English. The language varies by article.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.wantokniuspepa.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "tahiti-infos",
+    "name": "Tahiti Infos",
+    "region": "pacific",
+    "focus": "Tahiti / French Polynesia",
+    "languages": [
+      "fr"
+    ],
+    "url": "https://www.tahiti-infos.com/",
+    "note": "French-language coverage of French Polynesia and the wider Pacific.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.tahiti-infos.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "fiji-times",
+    "name": "The Fiji Times",
+    "region": "pacific",
+    "focus": "Fiji",
+    "languages": [
+      "en"
+    ],
+    "url": "https://www.fijitimes.com.fj/",
+    "note": "Fiji news, business, shipping and regional coverage.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.fijitimes.com.fj/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "talanei",
+    "name": "Talanei",
+    "region": "pacific",
+    "focus": "American Samoa",
+    "languages": [
+      "en"
+    ],
+    "url": "https://www.talanei.com/",
+    "note": "Local news from American Samoa and the surrounding islands.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.talanei.com/"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
   {
     "id": "seneweb",
     "name": "Seneweb",
