@@ -170,8 +170,148 @@
     refreshDesk();
   }
 
+  // Compare equal scopes (first pages) separately from publication-time
+  // filtering, which may include additional pages loaded during this visit.
+  const visitKey = 'globaldeets.visits.v1';
+  const previousPages = new Map();
+  let firstPage = null;
+  let newerOnly = false;
+  let storageIssue = false;
+
+  function readVisits() {
+    try {
+      const raw = localStorage.getItem(visitKey);
+      if (!raw) return null;
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+    } catch { storageIssue = true; }
+    return null;
+  }
+
+  function validPage(page) {
+    return page && Number.isSafeInteger(page.at) && page.at > 0 && page.at <= Date.now() &&
+      Array.isArray(page.ids) && page.ids.length <= PAGE_SIZE &&
+      page.ids.every(id => typeof id === 'string' && /^[a-z0-9-]{1,100}$/.test(id)) &&
+      REGIONS.every(key => Number.isInteger(page.counts?.[key]) &&
+        page.counts[key] >= 0 && page.counts[key] <= PAGE_SIZE);
+  }
+
+  function captureVisit(items) {
+    if (feedOfflineCopyAt || !items.length || items.length > PAGE_SIZE ||
+      !items.every(item => REGIONS.includes(item?.region) && typeof item.sourceId === 'string' &&
+        /^[a-z0-9-]{1,100}$/.test(item.sourceId) && safeHref(item.sourceUrl))) return;
+    const counts = Object.fromEntries(REGIONS.map(key => [key, 0]));
+    for (const item of items) counts[item.region]++;
+    firstPage = { at: feedRetrievedAt.getTime(), counts, ids: [...new Set(items.map(item => item.sourceId))] };
+    saveVisit(false);
+  }
+
+  function saveVisit(enable) {
+    const saved = readVisits();
+    if (!enable && !saved) return;
+    const pages = saved || {};
+    if (firstPage) {
+      const old = pages[currentRegion];
+      if (!previousPages.has(currentRegion)) {
+        previousPages.set(currentRegion, validPage(old) && old.at < firstPage.at ? old : null);
+      }
+      pages[currentRegion] = firstPage;
+    }
+    try {
+      localStorage.setItem(visitKey, JSON.stringify(pages));
+      storageIssue = false;
+    } catch { storageIssue = true; }
+  }
+
+  function isNewer(item) {
+    const last = previousPages.get(currentRegion);
+    const time = Date.parse(item.published);
+    return Boolean(item.feedDated === true && last && time > last.at && time <= feedRetrievedAt?.getTime());
+  }
+
+  function updateVisit() {
+    const dialog = document.getElementById('visit-dialog');
+    if (!dialog) return;
+    const enabled = Boolean(readVisits());
+    const prior = previousPages.get(currentRegion);
+    const ready = feedState === 'ready' && firstPage && !feedOfflineCopyAt;
+    const compare = enabled && ready && prior;
+    const open = document.getElementById('visit-open');
+    const reports = compare ? allItems.filter(isNewer) : [];
+    open.hidden = !enabled && !newerOnly;
+    open.textContent = newerOnly ? 'Newer only · Change' : compare
+      ? reports.length + ' newer · Catch up' : 'Since your last visit';
+    document.getElementById('visit-switch').textContent = enabled
+      ? 'Turn off and erase visits' : 'Enable catch-up';
+    document.getElementById('visit-report').hidden = !compare;
+    let note = 'Enable catch-up to compare future News visits in this browser. Each feed region has its own starting point.';
+    if (enabled) {
+      note = !ready ? 'Waiting for a complete online feed page. Empty, unavailable or saved copies cannot start a comparison.'
+        : prior ? REGION_LABELS[currentRegion] + ' · Published after ' + new Date(prior.at).toLocaleString() +
+          '. Counts cover loaded stories before filters. Only confirmed feed dates up to retrieval time count.'
+          : 'Starting point saved for ' + REGION_LABELS[currentRegion] + '. Come back to News to see changes.';
+    }
+    document.getElementById('visit-note').textContent = storageIssue
+      ? 'Browser storage unavailable. Changes could not be saved.' : note;
+    if (!compare) return;
+    const matched = reports.filter(matchesDesk).length;
+    document.getElementById('visit-count').textContent = reports.length + ' newer of ' +
+      allItems.length + ' loaded' + (preferences.size ? ' · ' + matched + ' match My World Desk' : '');
+    document.getElementById('visit-filter').textContent = newerOnly ? 'Remove time filter' : 'Show newer reports';
+    const added = firstPage.ids.filter(id => !prior.ids.includes(id));
+    const names = added.map(id => allItems.find(item => item.sourceId === id)?.source || id);
+    document.getElementById('visit-publishers').textContent = added.length
+      ? 'Publishers absent from the previous first page · ' + names.join(', ')
+      : 'No additional publishers on this first page.';
+    const rows = REGIONS.filter(key => firstPage.counts[key] || prior.counts[key]).map(key => {
+      const li = document.createElement('li');
+      const value = document.createElement('strong');
+      value.textContent = prior.counts[key] + ' → ' + firstPage.counts[key];
+      li.append(key === 'global' ? 'Global feeds' : REGION_LABELS[key], value);
+      return li;
+    });
+    document.getElementById('visit-regions').replaceChildren(...rows);
+  }
+
+  function bindVisit() {
+    const dialog = document.getElementById('visit-dialog');
+    if (!dialog) return;
+    function show() {
+      updateVisit();
+      dialog.showModal();
+    }
+    document.getElementById('visit-setup').addEventListener('click', show);
+    document.getElementById('visit-open').addEventListener('click', show);
+    document.getElementById('visit-switch').addEventListener('click', () => {
+      if (readVisits()) {
+        try {
+          localStorage.removeItem(visitKey);
+          previousPages.clear();
+          newerOnly = false;
+          storageIssue = false;
+          renderVisibleCards();
+          updateStatus();
+        } catch { storageIssue = true; }
+      } else saveVisit(true);
+      updateVisit();
+    });
+    document.getElementById('visit-filter').addEventListener('click', () => {
+      newerOnly = !newerOnly;
+      dialog.close();
+      renderVisibleCards();
+      updateStatus();
+      document.getElementById('visit-open').focus();
+    });
+    if (location.hash === '#catch-up') show();
+  }
+
+  function matchesDesk(item) {
+    return preferences.has('region:' + item.region) || preferences.has('publisher:' + item.sourceId);
+  }
+
   function init() {
     bindDesk();
+    bindVisit();
     bindComparison();
     installReaderBridgeStyles();
     renderTabs();
@@ -554,6 +694,8 @@
       currentOffset = 0;
       allItems = [];
       appendInFlight = false;
+      firstPage = null;
+      newerOnly = false;
       feedState = 'loading';
       // A region switch must not retain the previous region's saved-copy or retrieval label.
       feedRetrievedAt = null;
@@ -593,7 +735,9 @@
         window.__globalDeetsNewsDisplayPolicyVersion = data.displayPolicyVersion;
         window.__globalDeetsNewsRegion = request.region;
         feedRetrievedAt = new Date();
-        feedOfflineCopyAt = data.offlineCopyAt || null;
+        feedOfflineCopyAt = data.offlineCopyAt || (request.reset ? null : feedOfflineCopyAt);
+        if (request.reset) captureVisit(items);
+        if (feedOfflineCopyAt) newerOnly = false;
         feedSourceFingerprint = data.sourceFingerprint || null;
         renderVisibleCards();
         updateStatus();
@@ -666,7 +810,19 @@
     const empty = document.createElement('div');
     empty.className = 'news-empty';
     const message = document.createElement('p');
-    if (personal && allItems.length) {
+    if (newerOnly && allItems.length) {
+      message.textContent = 'No newer loaded reports match these filters. Try loading more or remove the time filter.';
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.textContent = 'Remove time filter';
+      clear.addEventListener('click', () => {
+        newerOnly = false;
+        renderVisibleCards();
+        updateStatus();
+        document.getElementById('visit-open').focus();
+      });
+      empty.append(message, clear);
+    } else if (personal && allItems.length) {
       message.textContent = 'No loaded stories match My World Desk and the current filters. Try loading more or turn off My World Desk.';
       const clear = document.createElement('button');
       clear.type = 'button';
@@ -1118,8 +1274,8 @@
 
   function getVisibleItems() {
     const matches = allItems.filter(item => {
-      if (personal && !preferences.has('region:' + item.region) &&
-        !preferences.has('publisher:' + item.sourceId)) return false;
+      if (newerOnly && !isNewer(item)) return false;
+      if (personal && !matchesDesk(item)) return false;
       if (!matchesEvidenceFilter(item)) return false;
       return !searchTerm || [item.headline, item.summary, item.source, item.region]
         .filter(Boolean)
@@ -1144,6 +1300,7 @@
   }
 
   function updateStatus() {
+    updateVisit();
     const note = document.getElementById('news-order-note');
     if (note) note.hidden = !mixPublishers;
     const status = document.getElementById('news-status');
@@ -1159,7 +1316,7 @@
     }
     const total = window.__globalDeetsNewsTotal ?? '?';
     const visibleItems = getVisibleItems();
-    const searchNote = (personal || searchTerm || evidenceFilter !== 'all')
+    const searchNote = (newerOnly || personal || searchTerm || evidenceFilter !== 'all')
       ? ` · ${visibleItems.length} matching loaded-story filters` : '';
     const count = new Set(visibleItems.map(item => item.sourceId).filter(Boolean)).size;
     const mixNote = mixPublishers

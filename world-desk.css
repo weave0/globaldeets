@@ -961,3 +961,37 @@ body:has(#compare-dialog[open]) { overflow: hidden; }
 @media (max-width: 420px) {
   #compare-bar button { padding-inline: .5rem; font-size: .8rem; }
 }
+
+#visit-dialog {
+  margin: auto;
+  padding: 0 clamp(.9rem, 3vw, 1.5rem) 1.25rem;
+  width: min(36rem, 95vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: .75rem;
+}
+#visit-dialog::backdrop { background: #030811db; }
+body:has(#visit-dialog[open]) { overflow: hidden; }
+#visit-dialog h2 { font: 700 clamp(1.1rem, 4vw, 1.6rem)/1.25 Georgia, serif; margin: 0; }
+#visit-dialog h3 { color: var(--edition-bronze); font-size: 1rem; margin: 1.25rem 0 0; }
+#visit-dialog p { color: var(--ink-soft); font-size: .9rem; line-height: 1.5; margin: .8rem 0; }
+#visit-dialog #visit-count { color: var(--ink); font: bold 1.2rem/1.35 Georgia, serif; }
+#visit-dialog button, #visit-open {
+  color: var(--edition-accent);
+  background: var(--paper-card);
+  min-height: 44px;
+  border: 1px solid #47616f;
+  padding: .5rem .75rem;
+  border-radius: .35rem;
+  cursor: pointer;
+  font: 700 .84rem/1.3 Inter, sans-serif;
+}
+#visit-dialog #visit-filter { background: var(--edition-accent); color: var(--paper); }
+#visit-regions { list-style: none; padding: 0; margin: 0; }
+#visit-regions li { display: flex; justify-content: space-between; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+#visit-regions strong { color: var(--edition-accent); }
