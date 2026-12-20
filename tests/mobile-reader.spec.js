@@ -180,3 +180,35 @@ test('mobile news reader fits and keeps evidence controls usable', async ({ page
 
   await expectNoHorizontalOverflow(page);
 });
+
+test('World Desk shortcuts, compact reading and grouped navigation fit narrow screens', async ({ page }) => {
+  await page.goto('/index.html');
+  const list = page.locator('#desk-latest');
+  const first = list.locator('.desk-story').first();
+  await expect(first.locator('.desk-story-read')).toBeVisible();
+  const height = await list.evaluate(node => node.offsetHeight);
+  await page.getByLabel('Compact view').check();
+  await expect(first.locator('.desk-story-read')).toBeHidden();
+  await expect(first.locator('.desk-story-headline a')).toHaveAttribute('href', 'https://example.com/story-1');
+  await expect(first.locator('.desk-story-source')).toHaveText('Reuters');
+  await expect(first.locator('.desk-story-flag')).toHaveText('Headline only');
+  await expect(first.locator('.desk-story-context')).toBeVisible();
+  expect(await list.evaluate(node => node.offsetHeight)).toBeLessThan(height);
+  await expectNoHorizontalOverflow(page);
+  await page.getByLabel('Compact view').uncheck();
+  await expect(first.locator('.desk-story-read')).toBeVisible();
+  const shortcuts = page.getByRole('navigation', { name: 'World Desk shortcuts' });
+  await expect(shortcuts.locator('a')).toHaveCount(4);
+  for (const link of await shortcuts.locator('a').all()) await expectPracticalTouchTarget(link);
+  const toggle = page.locator('.nav-more summary');
+  await toggle.click();
+  const menu = page.locator('.nav-more-menu');
+  await expect(menu.locator('.nav-section-label')).toHaveCount(3);
+  const directory = menu.locator('a[href="source-discovery.html"]');
+  await expect(directory).toHaveCount(1);
+  await directory.focus();
+  await expectNoHorizontalOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(menu).toBeHidden();
+});
