@@ -39,3 +39,20 @@ test('live authority is uncached and carries both canonical fingerprints',async(
   assert.equal(data.admissionFingerprint,ADMISSION_FINGERPRINT);
   assert.ok(Object.values(data.rules).every(value=>value===false));
 });
+
+test('GD-065 keeps the regional expansion outside ingestion and links to first-party evidence',()=>{
+  const result=buildDiscovery();
+  const batch=result.entries.filter(row=>row.status==='link-only' && row.reviewedAt==='2026-12-19');
+  assert.equal(batch.length,20);
+  for (const [region,count] of Object.entries({africa:4,americas:4,asia:8,pacific:4})) {
+    assert.equal(batch.filter(entry=>entry.region===region).length,count);
+  }
+  for(const code of ['so','zu','ha','ta','si','ml','th','ms','tl','tpi']) {
+    assert.ok(batch.some(entry=>entry.languages.includes(code)),code);
+  }
+  for(const row of batch) {
+    assert.ok(row.evidenceUrls.includes(row.url));
+    assert.equal(row.rights,'not-reviewed');
+    assert.ok(!SOURCES.some(source=>source.url===row.url));
+  }
+});

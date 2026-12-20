@@ -173,3 +173,27 @@ test('discovery authority disappears when the connection is lost',async({page})=
   await expect(page.locator('.discovery-record')).toHaveCount(0);
   await expect(page.locator('#discovery-status')).toContainText('unavailable');
 });
+
+test('GD-065 real directory supports local names and accent-free searches on a phone',async({page})=>{
+  const { execFileSync } = require('node:child_process');
+  const registry=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',
+    "import {buildDiscovery} from './functions/lib/source-discovery.js'; process.stdout.write(JSON.stringify(buildDiscovery()));"
+  ],{encoding:'utf8'}));
+  await setup(page,registry);
+  await page.setViewportSize({width:360,height:740});
+  await page.goto('/source-discovery.html?status=link-only');
+  await expect(page.locator('.discovery-record')).toHaveCount(registry.counts.linkOnly);
+  const input=page.locator('#discovery-search');
+  for(const [query,id] of [['தமிழ்','daily-thanthi'],['සිංහල','lankadeepa'],['বাংলা','prothom-alo'],
+    ['Agencia Publica','agencia-publica'],['Kiswahili','kbc-swahili'],['Tok Pisin','wantok-niuspepa']]){
+    await input.fill(query);
+    const row=page.locator('[data-source-id="'+id+'"]');
+    await expect(row.locator('a.discovery-primary')).toHaveAttribute('href',registry.entries.find(x=>x.id===id).url);
+    expect(new URL(page.url()).search).toBe('?status=link-only');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);
+  }
+  await input.fill('');
+  await page.locator('#discovery-language').selectOption('so');
+  await expect(page.locator('.discovery-record')).toHaveCount(1);
+  await expect(page.locator('.discovery-record')).toContainText('Garowe Online');
+});
