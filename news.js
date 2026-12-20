@@ -172,6 +172,7 @@
 
   function init() {
     bindDesk();
+    bindComparison();
     installReaderBridgeStyles();
     renderTabs();
     bindSearch();
@@ -198,6 +199,7 @@
     window.addEventListener('offline', () => {
       distributionGeneration++;
       distributionData = null;
+      if (document.getElementById('compare-dialog')?.open) showComparison();
       if (document.querySelector('.news-distribution-context')) renderVisibleCards();
     });
     window.addEventListener('online', refreshDistribution);
@@ -823,7 +825,143 @@
       const context = window.GDDistribution?.renderArticle(distributionData, item);
       if (context) card.append(context);
     }
+    addCompare(card, item, href);
     return card;
+  }
+
+  // Keep the selected report snapshots in memory only, including the feed
+  // identity at selection time. Region changes must not relabel old reports.
+  const picks = new Map();
+  const limit = 3;
+
+  function updatePick(button) {
+    const selected = picks.has(button.dataset.pick);
+    button.setAttribute('aria-pressed', String(selected));
+    button.textContent = selected ? '✓ Compare' : '+ Compare';
+    button.disabled = !selected && picks.size >= limit;
+  }
+
+  function updateTray() {
+    document.getElementById('compare-bar').hidden = !picks.size;
+    document.getElementById('compare-count').textContent = picks.size + ' of ' + limit;
+    document.querySelectorAll('.compare-add').forEach(updatePick);
+  }
+
+  function addCompare(card, item, href) {
+    if (!href || !document.getElementById('compare-bar')) return;
+    const url = new URL(href);
+    if (url.username || url.password) return;
+    const key = JSON.stringify([item.sourceId || item.source, item.sourceUrl]);
+    const button = document.createElement('button');
+    button.className = 'compare-add';
+    button.type = 'button';
+    button.dataset.pick = key;
+    button.setAttribute('aria-label', 'Compare report');
+    button.setAttribute('aria-description', (item.headline || 'untitled report') + ' from ' + (item.source || 'unnamed source'));
+    updatePick(button);
+    button.addEventListener('click', () => {
+      if (picks.has(key)) picks.delete(key);
+      else if (picks.size < limit) picks.set(key, {
+        item, href, fingerprint: feedSourceFingerprint, saved: Boolean(feedOfflineCopyAt),
+      });
+      updateTray();
+    });
+    card.append(button);
+  }
+
+  function showComparison() {
+    const dialog = document.getElementById('compare-dialog');
+    const reports = document.getElementById('compare-reports');
+    const evidence = document.getElementById('compare-evidence');
+    const rows = [...picks.values()];
+    const notes = [];
+    const story = storyContextHref(rows[0].item);
+    if (rows.length === 1) {
+      notes.push('Choose another report in the feed to compare headlines. You can change regions or search without losing this selection.');
+    } else if (story && rows.every(row => storyContextHref(row.item) === story)) {
+      notes.push('These reports share a reviewed story record. They may describe different events within that story.');
+    } else {
+      notes.push('You selected these reports. A common event has not been verified for this selection.');
+    }
+    if (new Set(rows.map(row => row.item.sourceUrl)).size < rows.length) {
+      notes.push('An identical article URL appears more than once. Count that link only once.');
+    }
+    const records = new Map();
+    for (const row of rows) {
+      if (!row.saved && row.fingerprint && distributionData?.sourceFingerprint === row.fingerprint) {
+        for (const record of window.GDDistribution.matches(distributionData, row.item)) {
+          records.set(record, (records.get(record) || 0) + 1);
+        }
+      }
+    }
+    if ([...records.values()].some(count => count > 1)) {
+      notes.push('A documented distribution relationship connects two selected reports. Open the distribution details below to see the evidence.');
+    }
+    evidence.replaceChildren(...notes.map(note => {
+      const p = document.createElement('p');
+      p.textContent = note;
+      return p;
+    }));
+    reports.replaceChildren();
+    for (const [key, row] of picks) {
+      const { item, href, saved } = row;
+      const section = document.createElement('section');
+      const source = item.source || 'Unnamed source';
+      const operator = sourceById.get(item.sourceId)?.ownershipOperator;
+      const date = item.published && new Date(item.published);
+      const published = date && Number.isFinite(date.getTime()) ? date.toUTCString() : 'Publication time unavailable';
+      const original = item.translated === true && typeof item.originalHeadline === 'string'
+        ? item.originalHeadline.trim() : '';
+      const context = storyContextHref(item);
+      section.innerHTML = `
+        <strong>${escapeHtml(source)}</strong>
+        <p>${saved ? 'Saved copy · ' : ''}${published}</p>
+        <h3 dir="auto"><a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(original || item.headline || 'Untitled story')}</a></h3>
+        ${item.translated ? '<p>Machine translation · ' + escapeHtml(item.headline || '') +
+          (original ? '' : ' (original headline unavailable)') + '</p>' : ''}
+        ${item.displayMode === 'headline-link' ? '<p>Headline only</p>' : ''}
+        <p>Recorded operator · ${escapeHtml(operator || 'Unavailable')}</p>
+        ${context ? '<p><a href="' + escapeAttr(context) + '">Story context and sources →</a></p>' : ''}
+        ${buildOriginContext(item)}`;
+      if (!saved && row.fingerprint && distributionData?.sourceFingerprint === row.fingerprint) {
+        const detail = window.GDDistribution.renderArticle(distributionData, item);
+        if (detail) section.append(detail);
+      }
+      const remove = document.createElement('button');
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', 'Remove ' + source + ' report');
+      remove.addEventListener('click', () => {
+        picks.delete(key);
+        updateTray();
+        if (picks.size) {
+          showComparison();
+          dialog.querySelector('button').focus();
+        } else {
+          dialog.close();
+          document.getElementById('news-search')?.focus();
+        }
+      });
+      section.append(remove);
+      reports.append(section);
+    }
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function bindComparison() {
+    const dialog = document.getElementById('compare-dialog');
+    if (!dialog) return;
+    document.getElementById('compare-open').addEventListener('click', showComparison);
+    document.getElementById('compare-clear').addEventListener('click', () => {
+      const first = document.querySelector('.compare-add[aria-pressed="true"]');
+      picks.clear();
+      updateTray();
+      (first || document.getElementById('news-search'))?.focus();
+    });
+    dialog.addEventListener('close', () => {
+      document.getElementById('compare-reports').replaceChildren();
+      document.getElementById('compare-evidence').replaceChildren();
+    });
   }
 
   function storyContextHref(item) {
