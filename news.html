@@ -281,6 +281,22 @@
       </div>
     </main>
 
+    <aside id="compare-bar" aria-label="Selected reports" hidden>
+      <span role="status" id="compare-count"></span>
+      <button id="compare-open" aria-haspopup="dialog">Compare coverage</button>
+      <button id="compare-clear">Clear</button>
+    </aside>
+    <dialog id="compare-dialog" aria-labelledby="compare-heading">
+      <div class="compare-top">
+        <h2 id="compare-heading">Compare coverage</h2>
+        <form method="dialog"><button autofocus>Close</button></form>
+      </div>
+      <div id="compare-evidence"></div>
+      <div id="compare-reports"></div>
+      <p>Read the full articles to check sourcing and context. Shared links, operators or story records cannot establish independent confirmation.</p>
+      <a href="source-discovery.html">Explore more publishers and languages →</a>
+    </dialog>
+
     <!-- Footer -->
     <footer class="footer" role="contentinfo">
       <p>© 2026 GlobalDeets · Source-first world news desk</p>
