@@ -226,7 +226,7 @@
   function isNewer(item) {
     const last = previousPages.get(currentRegion);
     const time = Date.parse(item.published);
-    return Boolean(last && time > last.at && time <= feedRetrievedAt?.getTime());
+    return Boolean(item.feedDated === true && last && time > last.at && time <= feedRetrievedAt?.getTime());
   }
 
   function updateVisit() {
@@ -248,7 +248,7 @@
     if (enabled) {
       note = !ready ? 'Waiting for a complete online feed page. Empty, unavailable or saved copies cannot start a comparison.'
         : prior ? REGION_LABELS[currentRegion] + ' · Published after ' + new Date(prior.at).toLocaleString() +
-          '. Counts cover loaded stories before filters. Missing or future publication dates are excluded.'
+          '. Counts cover loaded stories before filters. Only confirmed feed dates up to retrieval time count.'
           : 'Starting point saved for ' + REGION_LABELS[currentRegion] + '. Come back to News to see changes.';
     }
     document.getElementById('visit-note').textContent = storageIssue
