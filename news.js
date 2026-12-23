@@ -309,7 +309,75 @@
     return preferences.has('region:' + item.region) || preferences.has('publisher:' + item.sourceId);
   }
 
+  function bindZuluReader() {
+    const dialog = document.getElementById('zu-reader');
+    if (!dialog) return;
+    const list = document.getElementById('zu-list');
+    const status = document.getElementById('zu-status');
+    const retry = document.getElementById('zu-retry');
+    let active;
+    function clear() {
+      active?.abort();
+      active = null;
+      list.replaceChildren();
+    }
+    async function show() {
+      clear();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      status.textContent = 'Loading isiZulu headlines…';
+      retry.hidden = true;
+      const controller = new AbortController();
+      active = controller;
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch('/api/news/isolezwe', { cache:'no-store', signal:controller.signal });
+        if (!response.ok || response.headers.has('X-GlobalDeets-Offline-Copy')) throw Error();
+        const data = await response.json();
+        if (active !== controller || !dialog.open) return;
+        if (data.notice !== '© Independent Online. All rights reserved.' ||
+            !Array.isArray(data.items) || !data.items.length || data.items.length > 10) throw Error();
+        const links = data.items.map(item => {
+          const url = new URL(item.href);
+          if (url.origin !== 'https://isolezwe.co.za' || url.username || url.password ||
+              url.pathname === '/' || typeof item.headline !== 'string' || !item.headline.trim() ||
+              item.headline.length > 500) throw Error();
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = item.headline;
+          li.append(link);
+          return li;
+        });
+        list.replaceChildren(...links);
+        status.textContent = '';
+      } catch {
+        if (active !== controller) return;
+        status.textContent = 'Headlines unavailable. Visit Isolezwe directly or try again.';
+        retry.hidden = false;
+      } finally { clearTimeout(timer); }
+    }
+    retry.addEventListener('click', show);
+    window.addEventListener('offline', () => {
+      clear();
+      status.textContent = 'Reconnect to read Isolezwe headlines.';
+      retry.hidden = false;
+    });
+    dialog.addEventListener('close', () => {
+      clear();
+      if (location.hash === '#isolezwe') history.replaceState(history.state,'',location.pathname + location.search);
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#isolezwe') show();
+      else if (dialog.open) dialog.close();
+    });
+    if (location.hash === '#isolezwe') show();
+  }
+
   function init() {
+    bindZuluReader();
     bindDesk();
     bindVisit();
     bindComparison();
