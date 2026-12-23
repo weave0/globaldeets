@@ -35,6 +35,8 @@ async function get(url) {
 
 async function observe(site) {
   const row = {id:site.id,stage:'homepage',eligible:false};
+  // Legit.ng terms prohibit automated access. Never issue a request here.
+  if (site.id === 'legit-hausa') return {...row,stage:'policy-hold'};
   try {
     const page = await get(site.url);
     const reader = page.body.getReader();
