@@ -995,3 +995,19 @@ body:has(#visit-dialog[open]) { overflow: hidden; }
 #visit-regions { list-style: none; padding: 0; margin: 0; }
 #visit-regions li { display: flex; justify-content: space-between; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
 #visit-regions strong { color: var(--edition-accent); }
+
+#zu-reader {
+  background: var(--paper); color: var(--ink); margin: auto;
+  width: min(95vw, 42rem); max-height: 90dvh; overflow: auto;
+  overscroll-behavior: contain; overflow-wrap: anywhere;
+  padding: 0 clamp(.85rem,3vw,1.6rem) 1rem; border: 1px solid #47616f; border-radius: .7rem;
+}
+#zu-reader::backdrop { background: #030811db; }
+body:has(#zu-reader[open]) { overflow: hidden; }
+#zu-title { font: 700 clamp(1.2rem,4vw,1.65rem)/1.25 Georgia,serif; margin: 0; }
+#zu-reader button { min-height: 44px; color: var(--edition-accent); background: var(--paper-card); border: 1px solid #47616f; padding: .45rem .8rem; border-radius: .35rem; cursor: pointer; }
+#zu-reader p { font-size: .9rem; line-height: 1.5; color: var(--ink-soft); margin: .8rem 0; }
+#zu-reader .zu-credit { color: var(--edition-bronze); font-weight: 700; }
+#zu-list { list-style: none; padding: 0; margin: 0; }
+#zu-list a { display: block; min-height: 44px; padding: .85rem 0; border-top: 1px solid var(--hairline); color: var(--ink); font: 700 1.2rem/1.35 Georgia,serif; text-decoration: none; }
+#zu-list a:is(:hover,:focus-visible) { color: var(--edition-accent); text-decoration: underline; }

@@ -197,3 +197,50 @@ test('GD-065 real directory supports local names and accent-free searches on a p
   await expect(page.locator('.discovery-record')).toHaveCount(1);
   await expect(page.locator('.discovery-record')).toContainText('Garowe Online');
 });
+
+test('RSS download includes only selected publishers and disappears offline', async({page})=>{
+  const {execFileSync}=require('node:child_process');
+  const {readFileSync}=require('node:fs');
+  const registry=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',
+    "import {buildDiscovery} from './functions/lib/source-discovery.js'; process.stdout.write(JSON.stringify(buildDiscovery()));"
+  ],{encoding:'utf8'}));
+  await setup(page,registry);
+  await page.setViewportSize({width:360,height:740});
+  await page.goto('/source-discovery.html?status=rss');
+  await expect(page.locator('.rss-subscribe')).toHaveCount(5);
+  await page.locator('#discovery-language').selectOption('zu');
+  await expect(page.locator('.rss-subscribe')).toHaveCount(1);
+  const download=page.waitForEvent('download');
+  await page.locator('#rss-export').click();
+  const xml=readFileSync(await (await download).path(),'utf8');
+  expect(xml.match(/<outline /g)).toHaveLength(1);
+  expect(xml).toContain('xmlUrl="https://isolezwe.co.za/rss/"');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);
+  await page.evaluate(()=>window.dispatchEvent(new window.Event('offline')));
+  await expect(page.locator('#rss-export')).toBeHidden();
+});
+
+test('isiZulu edition is attributed, user-initiated, recoverable and online only',async({page})=>{
+  let attempts=0;
+  await page.setViewportSize({width:360,height:640});
+  await page.route('**/api/**',route=>{
+    if(new URL(route.request().url()).pathname!=='/api/news/isolezwe') return route.fulfill({json:{items:[]}});
+    attempts++;
+    return route.fulfill({json:{notice:'© Independent Online. All rights reserved.',
+      items:[{headline:'Test headline',href:attempts===1?'https://example.org/x':'https://isolezwe.co.za/story/'}]}});
+  });
+  await page.goto('/news.html');
+  expect(attempts).toBe(0);
+  await page.goto('/news.html#isolezwe');
+  await expect(page.locator('#zu-retry')).toBeVisible();
+  await expect(page.locator('#zu-list a')).toHaveCount(0);
+  await page.locator('#zu-retry').click();
+  await expect(page.locator('#zu-list a')).toHaveAttribute('href','https://isolezwe.co.za/story/');
+  await expect(page.locator('.zu-credit')).toBeVisible();
+  await expect(page.locator('#zu-list')).toHaveAttribute('lang','zu');
+  expect(await page.locator('#zu-reader').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await page.evaluate(()=>window.dispatchEvent(new window.Event('offline')));
+  await expect(page.locator('#zu-list a')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#zu-reader')).toBeHidden();
+});

@@ -56,3 +56,26 @@ test('GD-065 keeps the regional expansion outside ingestion and links to first-p
     assert.ok(!SOURCES.some(source=>source.url===row.url));
   }
 });
+
+test('GD-066 serves only original linked titles and supports immediate disablement',async()=>{
+  const {headlines,onRequestGet:getZulu}=await import('../functions/api/news/isolezwe.js');
+  const xml=(link,title='Title')=>'<item><title>'+title+'</title><link>'+link+
+    '</link><description><![CDATA[<item><title>Hidden</title><link>https://isolezwe.co.za/fake</link></item>]]></description></item>';
+  const href='https://isolezwe.co.za/story/';
+  assert.deepEqual(headlines('<rss><channel>'+xml(href,'<![CDATA[One & Two]]>')+
+    xml(href)+xml('https://example.com/other')+xml('https://user@isolezwe.co.za/id')+
+    xml('javascript:alert(1)')+'</channel></rss>'),[{headline:'One & Two',href}]);
+  assert.deepEqual(headlines('<!DOCTYPE rss><rss>'+xml(href)+'</rss>'),[]);
+  const off=await getZulu({env:{ISOLEZWE_DISABLED:'1'}});
+  assert.equal(off.status,503);
+  assert.equal(off.headers.get('Cache-Control'),'no-store');
+  assert.deepEqual((await off.json()).items,[]);
+});
+
+test('GD-066 exports only sampled subscription URLs at the publisher origin',()=>{
+  const rows=buildDiscovery().entries.filter(x=>x.subscriptionUrl);
+  assert.equal(rows.length,5);
+  for(const row of rows) assert.equal(new URL(row.subscriptionUrl).origin,new URL(row.url).origin);
+  const tampered=DIRECT_DISCOVERY.map(x=>x.id==='isolezwe'?{...x,subscriptionUrl:'https://example.com/rss/'}:x);
+  assert.equal(validateDiscovery(RESEARCH_DISCOVERY,tampered).valid,false);
+});

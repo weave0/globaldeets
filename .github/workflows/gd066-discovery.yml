@@ -1,0 +1,27 @@
+name: GD-066 feed evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tools/discovery-feeds.mjs
+      - name: Verify the live isiZulu adapter without printing article content
+        run: |
+          node --input-type=module <<'NODE'
+          import {onRequestGet} from './functions/api/news/isolezwe.js';
+          const response = await onRequestGet({env:{}});
+          const {items,notice} = await response.json();
+          console.log('Publisher response',response.status,'linked titles',items.length);
+          if (!response.ok || !items.length || items.length > 10 || notice !== '© Independent Online. All rights reserved.' ||
+              items.some(row => new URL(row.href).origin !== 'https://isolezwe.co.za' || !row.headline)) process.exitCode=1;
+          NODE

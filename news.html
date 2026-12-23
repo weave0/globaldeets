@@ -172,7 +172,7 @@
               <option value="mix">Publisher mix</option>
             </select>
           </div>
-          <p class="news-page-intro">Browse original reporting by feed region. Stories are not ranked by importance.</p>
+          <p class="news-page-intro">Browse original reporting by feed region. Stories are not ranked by importance. <a href="#isolezwe">Read in isiZulu →</a></p>
           <p id="news-order-note" hidden>One headline per source before repeats. Loading more can bring new sources to the top.</p>
         </div>
 
@@ -239,6 +239,8 @@
                 ><a href="/observatory/coverage/">Coverage &amp; Evidence Observatory →</a></span
               >
             </div>
+            <p><a href="#isolezwe">Isolezwe · South Africa in isiZulu →</a></p>
+            <p><a href="source-discovery.html?status=rss">Follow international publishers in your RSS reader →</a></p>
             <div class="news-status-bar news-source-inventory">
               <span class="news-sources-note">
                 Sources: BBC · AP · Guardian · Al Jazeera · DW · France 24 · Kyiv Independent ·
@@ -282,6 +284,20 @@
         <button id="load-more-btn" class="load-more-btn js-hidden">Load more stories</button>
       </div>
     </main>
+
+    <dialog id="zu-reader" aria-labelledby="zu-title">
+      <div class="compare-top">
+        <h2 id="zu-title">Isolezwe · isiZulu</h2>
+        <form method="dialog"><button autofocus>Close</button></form>
+      </div>
+      <p>South Africa · Original RSS headlines from Isolezwe. Open a headline to read the full report at the publisher.</p>
+      <p class="zu-credit">© Independent Online. All rights reserved.</p>
+      <p id="zu-status" role="status"></p>
+      <ul id="zu-list" lang="zu"></ul>
+      <button type="button" id="zu-retry" hidden>Try again</button>
+      <p><a href="https://isolezwe.co.za/" rel="noopener noreferrer" target="_blank">Visit Isolezwe ↗</a>
+        · <a href="https://isolezwe.co.za/isolezwe-terms-and-conditions2/" rel="noopener noreferrer" target="_blank">Publisher terms ↗</a></p>
+    </dialog>
 
     <dialog id="visit-dialog" aria-labelledby="visit-title">
       <div class="compare-top">
