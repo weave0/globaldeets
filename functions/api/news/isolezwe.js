@@ -13,7 +13,7 @@ function plain(value) {
 }
 
 export function headlines(xml) {
-  if (/<!DOCTYPE|<!ENTITY|\u0000/i.test(xml)) return [];
+  if (xml.includes('\0') || /<!DOCTYPE|<!ENTITY/i.test(xml)) return [];
   // Remove comments and protect CDATA before looking for element boundaries.
   const blocks = [];
   const safe = xml.replace(/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, text) => {
@@ -56,7 +56,7 @@ export async function onRequestGet({env}) {
     });
     if (response.status !== 200 || !response.body) return respond(502);
     const reader = response.body.getReader();
-    const decoder = new TextDecoder('utf-8',{fatal:true});
+    const decoder = new globalThis.TextDecoder('utf-8',{fatal:true});
     let size=0, xml='';
     try {
       while (true) {
