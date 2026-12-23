@@ -67,6 +67,12 @@
           !STATUS.includes(entry.status) || !REGIONS.has(entry.region) || !validLangs(entry.languages) ||
           !validDate(entry.reviewedAt) || !Array.isArray(entry.evidenceUrls) || !entry.evidenceUrls.length ||
           !entry.evidenceUrls.every(safeUrl)) return false;
+      if (entry.subscriptionUrl != null || entry.subscriptionChecked != null) {
+        if (entry.status !== 'link-only' || !safeUrl(entry.subscriptionUrl) ||
+            !safeUrl(entry.url) || !validDate(entry.subscriptionChecked)) return false;
+        const feed = new URL(entry.subscriptionUrl);
+        if (feed.origin !== new URL(entry.url).origin || feed.search || feed.hash || feed.pathname === '/') return false;
+      }
       ids.add(entry.id);
       if (entry.status === 'monitored') {
         if (entry.languageBasis !== 'configured-feed' || entry.languages.length !== 1 ||
@@ -120,6 +126,18 @@
       const selectedEdition=entry.editions?.find(edition=>edition.lang===language.value);
       article.append(link(selectedEdition?.url || entry.url,selectedEdition ? 'Read '+langName(selectedEdition.lang)+' edition' : 'Open publisher website','discovery-primary'));
     }
+    if (entry.subscriptionUrl) {
+      const box=el('div',null,'rss-subscribe');
+      box.append(link(entry.subscriptionUrl,'Open RSS feed','rss-link'),
+        el('small','Sample checked ' + entry.subscriptionChecked));
+      const field=el('input');
+      field.readOnly=true;
+      field.value=entry.subscriptionUrl;
+      field.setAttribute('aria-label',entry.name+' RSS address');
+      field.addEventListener('focus',()=>field.select());
+      box.append(field);
+      article.append(box);
+    }
     if (entry.editions?.length) {
       const wrap = el('details');
       wrap.append(el('summary','Publisher-listed language editions'));
@@ -146,12 +164,39 @@
     article.append(details);
     return article;
   }
+  let subscriptions = [];
+  const exportButton = byId('rss-export');
+  exportButton?.addEventListener('click', () => {
+    if (!data || !subscriptions.length || !navigator.onLine) return;
+    const xml = document.implementation.createDocument(null,'opml');
+    xml.documentElement.setAttribute('version','2.0');
+    const head=xml.createElement('head');
+    const title=xml.createElement('title');
+    title.textContent='GlobalDeets publisher subscriptions';
+    head.append(title);
+    const body=xml.createElement('body');
+    for (const entry of subscriptions) {
+      const outline=xml.createElement('outline');
+      for (const [key,value] of Object.entries({type:'rss', text:entry.name, title:entry.name,
+        xmlUrl:entry.subscriptionUrl, htmlUrl:entry.url})) outline.setAttribute(key,value);
+      body.append(outline);
+    }
+    xml.documentElement.append(head,body);
+    const content=new window.XMLSerializer().serializeToString(xml);
+    const href=URL.createObjectURL(new window.Blob([content],{type:'text/x-opml;charset=utf-8'}));
+    const download=el('a');
+    download.href=href;
+    download.download='globaldeets-publishers.opml';
+    download.click();
+    setTimeout(()=>URL.revokeObjectURL(href),30000);
+  });
   function render() {
     if (!data) return;
     const q=searchKey(search.value.trim());
     const feedLangs=new Set(data.feedLanguages);
     const found=data.entries.filter(entry => {
       const st=filter.value;
+      if (st==='rss' && !entry.subscriptionUrl) return false;
       if (st==='additional' && entry.status==='monitored' || STATUS.includes(st) && entry.status!==st) return false;
       if (region.value!=='all' && entry.region!==region.value) return false;
       if (language.value==='unrepresented' && !entry.languages.some(lang=>!feedLangs.has(lang))) return false;
@@ -159,6 +204,11 @@
       return !q || searchKey([entry.name,entry.focus,entry.country?countryName(entry.country):'',entry.note,
         ...entry.languages.map(bilingualName)].join(' ')).includes(q);
     });
+    subscriptions=filter.value==='rss' ? found.filter(entry=>entry.subscriptionUrl) : [];
+    if (exportButton) {
+      byId('rss-tools').hidden=!subscriptions.length;
+      exportButton.textContent='Download OPML · '+subscriptions.length+' feed'+(subscriptions.length===1?'':'s');
+    }
     root.replaceChildren();
     byId('discovery-status').textContent=found.length+' matching directory record'+(found.length===1?'':'s')+
       '. Records are not counts of independent publishers or active feeds.';
@@ -186,6 +236,8 @@
     render();
   }
   function unavailable() {
+    subscriptions=[];
+    if (exportButton) byId('rss-tools').hidden=true;
     data=null; controls.forEach(control=>{control.disabled=true;});
     ['monitored','feed-languages','research','direct'].forEach(key=>{byId('discovery-'+key).textContent='—';});
     byId('discovery-gap').textContent='Configured-language comparison is unavailable.';
@@ -221,7 +273,7 @@
       const params=new URLSearchParams(location.search);
       region.value=REGIONS.has(params.get('region'))?params.get('region'):'all';
       language.value=['unrepresented',...codes].includes(params.get('lang'))?params.get('lang'):'all';
-      filter.value=['all',...STATUS].includes(params.get('status'))?params.get('status'):'additional';
+      filter.value=['all','rss',...STATUS].includes(params.get('status'))?params.get('status'):'additional';
       controls.forEach(control=>{control.disabled=false;});
       render();
     } catch { if(token===generation) unavailable(); }
