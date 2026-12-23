@@ -126,7 +126,8 @@
       const selectedEdition=entry.editions?.find(edition=>edition.lang===language.value);
       article.append(link(selectedEdition?.url || entry.url,selectedEdition ? 'Read '+langName(selectedEdition.lang)+' edition' : 'Open publisher website','discovery-primary'));
     }
-    if (entry.id === 'isolezwe' && entry.subscriptionUrl === 'https://isolezwe.co.za/rss/') {
+    const isZuluEdition = entry.id === 'isolezwe' && entry.subscriptionUrl === 'https://isolezwe.co.za/rss/';
+    if (isZuluEdition) {
       article.querySelector('.discovery-label').textContent = 'Separate headline edition';
       article.append(link('/news#isolezwe','Read isiZulu headlines →','discovery-primary',false));
     }
@@ -154,10 +155,13 @@
       article.append(wrap);
     }
     const details = el('details');
-    details.append(el('summary','Evidence and review status'),el('p',rightsLabels[entry.rights]),
+    details.append(el('summary','Evidence and review status'),el('p',isZuluEdition
+      ? 'Original headlines only under the noncommercial RSS terms. No excerpt or translation permission assumed.'
+      : rightsLabels[entry.rights]),
       el('p','Directory / provenance review: '+entry.reviewedAt));
     if (entry.status==='research') details.append(el('p','Rights ledger reviewed: '+entry.rightsReviewedAt+
       '. Feed health is not certified. '+(entry.itemLevelReviewRequired?'Item-level review is required.':'Separate admission gates still apply.')));
+    if (isZuluEdition) details.append(link('https://isolezwe.co.za/isolezwe-terms-and-conditions2/','Syndication terms · clauses 6 and 27–29'));
     const refs=el('ul');
     entry.evidenceUrls.forEach((url,index)=>{
       const li=el('li');
