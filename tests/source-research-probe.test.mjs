@@ -213,3 +213,17 @@ test('Agência Brasil direct source hints are not mistaken for first-party journ
   assert.equal(result.itemsRequiringIndividualProvenanceReview, 3);
   assert.equal(result.autoAdmittableItems, 0);
 });
+
+test('publisher discovery accepts only bounded, same-origin news declarations', async () => {
+  const { declaredFeed } = await import('../tools/discovery-feeds.mjs');
+  const home = 'https://publisher.example/';
+  const link = href => '<link rel="alternate" type="application/rss+xml" href="' + href + '">';
+  assert.equal(declaredFeed(link('/feed/'), home), home + 'feed/');
+  assert.equal(declaredFeed(link('/comments/feed/') + link('/news.xml'), home), home + 'news.xml');
+  for (const href of ['http://publisher.example/feed', '//other.example/feed', 'https://user@publisher.example/rss',
+    '/feed?token=private', '/feed#fragment', '/comments/feed/', 'javascript:void(0)']) {
+    assert.equal(declaredFeed(link(href), home), null);
+  }
+  for (const markup of ['<script>' + link('/feed') + '</script>', '<!--' + link('/feed') + '-->',
+    '</head>' + link('/feed'), '<body>' + link('/feed')]) assert.equal(declaredFeed(markup,home), null);
+});
