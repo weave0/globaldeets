@@ -126,6 +126,10 @@
       const selectedEdition=entry.editions?.find(edition=>edition.lang===language.value);
       article.append(link(selectedEdition?.url || entry.url,selectedEdition ? 'Read '+langName(selectedEdition.lang)+' edition' : 'Open publisher website','discovery-primary'));
     }
+    if (entry.id === 'isolezwe' && entry.subscriptionUrl === 'https://isolezwe.co.za/rss/') {
+      article.querySelector('.discovery-label').textContent = 'Separate headline edition';
+      article.append(link('/news#isolezwe','Read isiZulu headlines →','discovery-primary',false));
+    }
     if (entry.subscriptionUrl) {
       const box=el('div',null,'rss-subscribe');
       box.append(link(entry.subscriptionUrl,'Open RSS feed','rss-link'),
