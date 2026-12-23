@@ -1,10 +1,15 @@
 name: GD-066 feed evidence
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'functions/api/news/isolezwe.js'
+      - '.github/workflows/gd066-discovery.yml'
 permissions:
   contents: read
 jobs:
   observe:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -14,4 +19,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node tools/discovery-feeds.mjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node tools/discovery-feeds.mjs
+      - name: Verify the live isiZulu adapter without printing article content
+        run: |
+          node --input-type=module <<'NODE'
+          import {onRequestGet} from './functions/api/news/isolezwe.js';
+          const response = await onRequestGet({env:{}});
+          const {items,notice} = await response.json();
+          console.log('Publisher response',response.status,'linked titles',items.length);
+          if (!response.ok || !items.length || items.length > 10 || notice !== '© Independent Online. All rights reserved.' ||
+              items.some(row => new URL(row.href).origin !== 'https://isolezwe.co.za' || !row.headline)) process.exitCode=1;
+          NODE
