@@ -209,7 +209,8 @@ export function inspectFeed(xml, { now = new Date(), publisherHost = null } = {}
   };
 }
 
-async function readBounded(response, maxBytes) {
+export async function readBounded(response, maxBytes) {
+  assert(Number.isInteger(maxBytes) && maxBytes > 0 && maxBytes <= MAX_FEED_BYTES, 'invalid byte cap');
   const size = Number(response.headers.get('content-length'));
   if (Number.isFinite(size) && size > maxBytes) throw new Error('content-length exceeds evidence cap');
   if (!response.body) throw new Error('empty HTTP response body');
