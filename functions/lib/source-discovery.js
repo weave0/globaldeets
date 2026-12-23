@@ -162,6 +162,8 @@ export const DIRECT_DISCOVERY = Object.freeze([
   },
   {
     "id": "garowe-online",
+    "subscriptionUrl": "https://www.garoweonline.com/feed/so",
+    "subscriptionChecked": "2026-12-22",
     "name": "Garowe Online",
     "region": "africa",
     "focus": "Somalia / Puntland",
@@ -178,6 +180,8 @@ export const DIRECT_DISCOVERY = Object.freeze([
   },
   {
     "id": "isolezwe",
+    "subscriptionUrl": "https://isolezwe.co.za/rss/",
+    "subscriptionChecked": "2026-12-22",
     "name": "Isolezwe",
     "region": "africa",
     "focus": "South Africa",
@@ -242,6 +246,8 @@ export const DIRECT_DISCOVERY = Object.freeze([
   },
   {
     "id": "la-silla-vacia",
+    "subscriptionUrl": "https://www.lasillavacia.com/feed/",
+    "subscriptionChecked": "2026-12-22",
     "name": "La Silla Vacía",
     "region": "americas",
     "focus": "Colombia / Latin America",
@@ -419,6 +425,8 @@ export const DIRECT_DISCOVERY = Object.freeze([
   },
   {
     "id": "tahiti-infos",
+    "subscriptionUrl": "https://www.tahiti-infos.com/xml/syndication.rss",
+    "subscriptionChecked": "2026-12-22",
     "name": "Tahiti Infos",
     "region": "pacific",
     "focus": "Tahiti / French Polynesia",
@@ -451,6 +459,8 @@ export const DIRECT_DISCOVERY = Object.freeze([
   },
   {
     "id": "talanei",
+    "subscriptionUrl": "https://www.talanei.com/feed/",
+    "subscriptionChecked": "2026-12-22",
     "name": "Talanei",
     "region": "pacific",
     "focus": "American Samoa",
@@ -730,6 +740,11 @@ export function validateDiscovery(research = RESEARCH_DISCOVERY, direct = DIRECT
         !entry.editions.every(edition => safeDiscoveryUrl(edition.url)))) return {valid:false};
   }
   for (const entry of direct) {
+    if (entry.subscriptionUrl != null || entry.subscriptionChecked != null) {
+      if (!safeDiscoveryUrl(entry.subscriptionUrl) || !validDate(entry.subscriptionChecked)) return {valid:false};
+      const feed = new URL(entry.subscriptionUrl);
+      if (feed.origin !== new URL(entry.url).origin || feed.search || feed.hash || feed.pathname === '/') return {valid:false};
+    }
     if (candidatesById.has(entry.id) || !text(entry.name,120) ||
         !validLanguages(entry.languages) || !Array.isArray(entry.evidenceUrls) ||
         !entry.evidenceUrls.includes(entry.url) || !entry.evidenceUrls.every(safeDiscoveryUrl) ||
