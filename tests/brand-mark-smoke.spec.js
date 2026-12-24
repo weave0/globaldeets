@@ -59,7 +59,7 @@ test('reader masthead isolates the circular monogram next to a single wordmark',
     await expect(wordmark).toHaveText('GlobalDeets');
     expect(mark.x + mark.width).toBeLessThanOrEqual((await wordmark.boundingBox()).x);
     const style = await logo.evaluate(el => {
-      const s = getComputedStyle(el);
+      const s = window.getComputedStyle(el);
       return [s.backgroundSize, parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)];
     });
     expect(style).toEqual(['172% 142%', mark.height]);
