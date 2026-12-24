@@ -1336,7 +1336,7 @@
     }
     const retrieved = feedRetrievedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     node.textContent = window.__globalDeetsNewsCached
-      ? `retrieved ${retrieved} · updates may take up to ${SERVER_CACHE_MAX_MINUTES} min old`
+      ? `retrieved ${retrieved} · updates may take up to ${SERVER_CACHE_MAX_MINUTES} minutes`
       : `retrieved ${retrieved}`;
   }
 

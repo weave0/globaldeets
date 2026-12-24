@@ -306,7 +306,7 @@ test('news page renders feed and exposes live source transparency', async ({ pag
   // Source and coverage detail lives in the "Sources & coverage" disclosure (GD-038 F3).
   await page.locator('#news-sources-coverage summary').click();
   await expect(page.locator('#news-source-count')).toHaveText('21 sources we follow');
-  await expect(page.locator('#news-health-status')).toContainText('20/21 endpoints healthy');
+  await expect(page.locator('#news-health-status')).toHaveCount(0);
   await expect(page.locator('.news-status-bar').filter({ hasText: 'Sources:' })).toContainText(
     'Minnesota Reformer'
   );
@@ -338,7 +338,7 @@ test('news trust endpoints fail open without taking down the feed', async ({ pag
 
   await expect(page.locator('#news-grid .news-card')).toHaveCount(3);
   await expect(page.locator('#news-source-count')).toHaveText('Publisher list temporarily unavailable');
-  await expect(page.locator('#news-health-status')).toHaveText('Health snapshot temporarily unavailable');
+  await expect(page.locator('#news-health-status')).toHaveCount(0);
   await expect(page.locator('.news-error')).toHaveCount(0);
 });
 

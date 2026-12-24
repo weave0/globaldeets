@@ -152,7 +152,7 @@ test.describe('news disclosures and warnings', () => {
     await mockApi(page);
     await page.goto('/news.html');
     await expect(page.locator('#news-status')).toHaveText('6 of 6 stories');
-    await expect(page.locator('#news-freshness')).toHaveText(/^retrieved .+ · updates may take up to 15 min old$/);
+    await expect(page.locator('#news-freshness')).toHaveText(/^retrieved .+ · updates may take up to 15 minutes$/);
     await expect(page.locator('.news-alert[data-alert="offline"]')).toHaveCount(0);
   });
 });
