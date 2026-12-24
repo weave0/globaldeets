@@ -210,3 +210,58 @@ test.describe('narrow reflow', () => {
   }
 });
 
+
+test.describe('GD-067 reader clarity', () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+
+  test('first visit keeps More and the first report clear of analytics choices', async ({ page }) => {
+    await mockApi(page);
+    // Exercise the real consent script on the local test host without granting consent.
+    await page.route('**/news.html', async route => {
+      const response = await route.fetch();
+      const host = new URL(route.request().url()).hostname;
+      const body = (await response.text()).replace('data-hosts="', 'data-hosts="' + host + ',');
+      await route.fulfill({ response, body });
+    });
+    await page.goto('/news.html');
+    const choice = page.locator('#gfd-analytics-choice');
+    await expect(choice).toBeVisible();
+    const more = page.locator('.primary-nav .nav-more summary');
+    const bounds = await more.boundingBox();
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(360);
+    const logo = await page.locator('.editorial-wordmark').boundingBox();
+    const today = await page.locator('.primary-nav .nav-item').first().boundingBox();
+    expect(logo.x + logo.width).toBeLessThan(today.x);
+    const first = page.locator('#news-grid article').first();
+    await expect(first).toBeVisible();
+    const box = await first.boundingBox();
+    expect((await choice.boundingBox()).y).toBeGreaterThan(box.y + box.height);
+    await more.click();
+    await page.locator('.primary-nav a[href="#reader-privacy"]').click();
+    await expect(choice).toBeInViewport();
+    await choice.getByText('Decline analytics').click();
+    await expect(choice).toBeHidden();
+    await expect(page.locator('#gfd-analytics-settings')).toBeFocused();
+    await page.locator('#gfd-analytics-settings').click();
+    await expect(choice).toBeVisible();
+    await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0);
+  });
+
+  test('partial snapshot names only failed publishers and supports keyboard disclosure', async ({ page }) => {
+    await mockApi(page);
+    await page.route('**/api/news/health', route => route.fulfill({ json: {
+      healthySources: 1, totalSources: 2, generatedAt: new Date().toISOString(),
+      sourceHealth: [{ name: 'Example <Wire>', consecutiveFailures: 1 },
+        { name: 'Healthy', consecutiveFailures: 0 }],
+    } }));
+    await page.goto('/news.html#catch-up');
+    await expect(page.locator('#visit-dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/news\.html$/);
+    const details = page.locator('details.news-alert');
+    await details.locator('summary').press('Enter');
+    await expect(details.locator('p').first()).toHaveText('Example <Wire>');
+    await expect(details.locator('p').last()).toContainText('All regions');
+    await expect(details.locator('wire')).toHaveCount(0);
+  });
+});

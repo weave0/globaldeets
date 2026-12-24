@@ -635,7 +635,7 @@ body.gd-editorial .timeline-day { background: var(--paper); color: var(--ink); }
     border-top: 1px solid var(--hairline);
   }
   body.gd-editorial .desk-panel { padding-top: .8rem; }
-  body.gd-editorial .nav-evidence { display: none; }
+  body.gd-editorial .primary-nav .nav-evidence { display: none; }
 }
 @media (max-width: 700px) {
   body.gd-editorial > header,
@@ -898,4 +898,60 @@ body.gd-editorial .news-order-row .news-page-title { margin: 0; }
   font-size: .85rem;
   line-height: 1.45;
   margin: .4rem 0 0;
+}
+
+/* Keep secondary destinations inside More on narrow screens. */
+@media (min-width: 331px) and (max-width: 385px) {
+  body.gd-editorial .editorial-wordmark { font-size: 1.05rem; }
+  body.gd-editorial > header .header { gap: .45rem; }
+}
+body.gd-editorial .news-page-intro a,
+body.gd-editorial .news-disclosure-body a,
+body.gd-editorial #zu-reader a {
+  color: var(--edition-accent);
+  text-underline-offset: .18em;
+}
+body.gd-editorial .news-page-intro a { display: inline-block; }
+body.gd-editorial details.news-alert { padding: 0; }
+body.gd-editorial .news-alert summary {
+  cursor: pointer;
+  padding: .45rem .7rem;
+  min-height: 44px;
+}
+body.gd-editorial .news-alert summary span {
+  color: #ffe0ab;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  white-space: nowrap;
+}
+body.gd-editorial .news-alert summary:focus-visible {
+  outline: 2px solid var(--edition-accent);
+}
+body.gd-editorial .news-alert p { margin: 0; padding: 0 .7rem .55rem; }
+body.gd-editorial .news-alert p:first-of-type { font-weight: 700; }
+
+/* Optional analytics belongs in the page flow, clear of reading and comparison controls. */
+body.gd-editorial #reader-privacy {
+  margin: 1.5rem auto;
+  max-width: 36rem;
+  padding-inline: 1rem;
+  scroll-margin-block: 6rem;
+  text-align: center;
+}
+#reader-privacy #gfd-analytics-choice,
+#reader-privacy #gfd-analytics-settings {
+  position: static;
+  margin: .5rem auto;
+}
+#reader-privacy #gfd-analytics-choice button {
+  min-height: 44px;
+  margin: .25rem;
+  font-size: .875rem;
+}
+#reader-privacy #gfd-analytics-settings {
+  min-height: 44px;
+  color: var(--edition-accent);
+  background: transparent;
+  border-color: var(--hairline);
+  font-size: .875rem;
 }

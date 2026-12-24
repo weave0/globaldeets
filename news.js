@@ -302,6 +302,16 @@
       updateStatus();
       document.getElementById('visit-open').focus();
     });
+    dialog.addEventListener('close', () => {
+      if (location.hash === '#catch-up') {
+        history.replaceState(history.state, '', location.pathname + location.search);
+        document.querySelector('#my-desk > summary')?.focus({ preventScroll: true });
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#catch-up') show();
+      else if (dialog.open) dialog.close();
+    });
     if (location.hash === '#catch-up') show();
   }
 
@@ -1435,8 +1445,34 @@
         `${failing} of ${totalSources} sources failed their most recent check, so some stories may be missing.`,
       ]);
     }
+    const previous = container.querySelector('details[data-alert="partial"]');
+    const restoreFocus = previous?.contains(document.activeElement);
     container.replaceChildren(
       ...alerts.map(([kind, text]) => {
+        if (kind === 'partial' && Array.isArray(healthData.sourceHealth)) {
+          const names = new Set(healthData.sourceHealth
+            .filter(row => row?.consecutiveFailures > 0 && typeof row.name === 'string')
+            .map(row => row.name.trim()).filter(Boolean));
+          // Only show a list when the snapshot accounts for every failure.
+          if (names.size === totalSources - healthy) {
+            const details = document.createElement('details');
+            details.className = 'news-alert';
+            details.dataset.alert = kind;
+            details.open = !!previous?.open;
+            const summary = document.createElement('summary');
+            summary.textContent = text;
+            const hint = document.createElement('span');
+            hint.textContent = ' Which sources?';
+            summary.append(hint);
+            const list = document.createElement('p');
+            list.textContent = Array.from(names).join(' · ');
+            const note = document.createElement('p');
+            note.textContent = 'All regions · Checked ' + formatSnapshotTime(healthData.generatedAt)
+              + '. A failed feed check does not mean the publisher’s website is down.';
+            details.append(summary, list, note);
+            return details;
+          }
+        }
         const item = document.createElement('p');
         item.className = 'news-alert';
         item.dataset.alert = kind;
@@ -1444,6 +1480,7 @@
         return item;
       })
     );
+    if (restoreFocus) container.querySelector('details > summary')?.focus({ preventScroll: true });
   }
 
   function escapeHtml(str) {
