@@ -31,7 +31,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="GlobalDeets World News — Live, source-linked headlines from 21 governed source endpoints across every region, with provenance, rights context, and explicit coverage gaps."
+      content="GlobalDeets World News — Browse headlines by region and read the full stories at the original publishers."
     />
     <meta
       name="keywords"
@@ -45,7 +45,7 @@
     <meta property="og:title" content="GlobalDeets — World News Feed" />
     <meta
       property="og:description"
-      content="Live, source-linked world headlines from 21 governed source endpoints with provenance, rights context, and coverage limitations surfaced for readers."
+      content="Browse world news from 21 sources and read the full stories at the original publishers."
     />
     <meta property="og:image" content="https://globaldeets.com/assets/og-image.png" />
 
@@ -95,7 +95,7 @@
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "GlobalDeets World News Feed",
-        "description": "Live, source-linked world headlines from 21 governed source endpoints with provenance, reuse-rights context, and explicit coverage limitations.",
+        "description": "Browse world news from 21 sources and read the full stories at the original publishers.",
         "url": "https://globaldeets.com/news",
         "isPartOf": { "@type": "WebSite", "url": "https://globaldeets.com" }
       }
@@ -166,7 +166,7 @@
       <div class="container news-page">
         <div class="news-page-header">
           <div class="news-order-row">
-            <h1 class="news-page-title">Latest reporting</h1>
+            <h1 class="news-page-title">Latest <span>reporting</span></h1>
             <select id="news-order" aria-label="Story order" aria-describedby="news-order-note">
               <option value="latest">Newest first</option>
               <option value="mix">Publisher mix</option>
@@ -228,13 +228,11 @@
           <summary>Sources &amp; coverage</summary>
           <div class="news-disclosure-body">
             <p class="news-page-subtitle">
-              Live, source-linked headlines from 21 governed source endpoints. Open a story at its
-              original publisher; inspect provenance, reuse-rights context, and coverage limitations
-              here.
+              We follow 21 sources. Open any headline to read the story at the original publisher.
+              Some publishers provide headlines only.
             </p>
             <div id="news-trust-bar" class="news-status-bar" aria-label="Source coverage and freshness">
-              <span id="news-source-count">Source contract loading…</span>
-              <span id="news-health-status" aria-live="polite">Health snapshot loading…</span>
+              <span id="news-source-count">Loading sources…</span>
               <span class="news-sources-note"
                 ><a href="/observatory/coverage/">Coverage &amp; Evidence Observatory →</a></span
               >
@@ -256,19 +254,17 @@
               <div class="news-context-heading">
                 <div>
                   <p class="news-context-eyebrow">Reading context</p>
-                  <h2 id="news-context-title">What this feed can — and cannot — tell you</h2>
+                  <h2 id="news-context-title">How regions work</h2>
                 </div>
                 <a href="/observatory/coverage/" class="news-context-deep-link"
                   >Inspect full coverage →</a
                 >
               </div>
               <div id="news-context-summary" class="news-context-summary" aria-live="polite">
-                Governed coverage context loading…
+                Loading coverage details…
               </div>
-              <div id="news-context-gaps" class="news-context-gaps"></div>
               <p class="news-context-caveat">
-                Routing region is a feed organization field, not a claim about publisher origin, story
-                locality, truth, quality, or political viewpoint.
+                Regions group news sources. A story can cover events anywhere in the world.
               </p>
             </section>
           </div>

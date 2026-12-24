@@ -35,7 +35,7 @@ const trust = {
     regions: [],
     gaps: [{ id: 'gap', severity: 'high', detail: 'Language concentration' }],
   },
-  // Partial availability renders a visible warning: the worst case for first-view space.
+  // Internal monitoring is independent of the reading experience.
   '/api/news/health': { healthySources: 19, totalSources: 21, generatedAt: new Date().toISOString() },
 };
 
@@ -99,7 +99,7 @@ for (const phone of PHONES) {
       await page.goto('/news.html');
       const first = page.locator('#news-grid .news-card').first();
       await expect(first).toContainText(LONG_HEADLINE);
-      await expect(page.locator('.news-alert[data-alert="partial"]')).toBeVisible();
+      await expect(page.locator('.news-alert[data-alert="partial"]')).toHaveCount(0);
 
       await expectInFirstViewport(page, first.locator('.news-headline a'), 'headline');
       await expectInFirstViewport(page, first.locator('.news-source-name'), 'publisher');
@@ -126,7 +126,7 @@ test.describe('news disclosures and warnings', () => {
     await page.keyboard.press('Enter');
     await expect(disclosure).toHaveAttribute('open', '');
     await expect(page.locator('#news-coverage-context')).toBeVisible();
-    await expect(page.locator('#news-source-count')).toHaveText('21 source endpoints in the live contract');
+    await expect(page.locator('#news-source-count')).toHaveText('21 sources we follow');
     await expect(page.getByRole('link', { name: 'Coverage & Evidence Observatory →' })).toBeVisible();
     await expect(toggle).toBeFocused();
 
@@ -136,7 +136,7 @@ test.describe('news disclosures and warnings', () => {
     await expect(page.locator('#news-grid .news-card').first().locator('.news-read-link')).toBeVisible();
   });
 
-  test('offline and partial-availability warnings stay visible while details are collapsed', async ({ page }) => {
+  test('offline warning remains visible without operational alerts', async ({ page }) => {
     await mockApi(page, { offlineCopyAt: '2026-10-06T08:30:00.000Z' });
     await page.goto('/news.html');
     await expect(page.locator('#news-grid .news-card')).toHaveCount(6);
@@ -144,7 +144,7 @@ test.describe('news disclosures and warnings', () => {
     await expect(page.locator('#news-sources-coverage')).not.toHaveAttribute('open', '');
     await expect(page.locator('.news-alert[data-alert="offline"]')).toBeVisible();
     await expect(page.locator('.news-alert[data-alert="offline"]')).toContainText('may be out of date');
-    await expect(page.locator('.news-alert[data-alert="partial"]')).toContainText('2 of 21 sources failed');
+    await expect(page.locator('.news-alert[data-alert="partial"]')).toHaveCount(0);
     await expect(page.locator('#news-freshness')).toHaveText('saved copy');
   });
 
@@ -152,7 +152,7 @@ test.describe('news disclosures and warnings', () => {
     await mockApi(page);
     await page.goto('/news.html');
     await expect(page.locator('#news-status')).toHaveText('6 of 6 stories');
-    await expect(page.locator('#news-freshness')).toHaveText(/^retrieved .+ · server copy up to 15 min old$/);
+    await expect(page.locator('#news-freshness')).toHaveText(/^retrieved .+ · updates may take up to 15 minutes$/);
     await expect(page.locator('.news-alert[data-alert="offline"]')).toHaveCount(0);
   });
 });
@@ -247,21 +247,19 @@ test.describe('GD-067 reader clarity', () => {
     await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0);
   });
 
-  test('partial snapshot names only failed publishers and supports keyboard disclosure', async ({ page }) => {
+  test('closing catch-up leaves a reader free of diagnostic checks', async ({ page }) => {
     await mockApi(page);
-    await page.route('**/api/news/health', route => route.fulfill({ json: {
-      healthySources: 1, totalSources: 2, generatedAt: new Date().toISOString(),
-      sourceHealth: [{ name: 'Example <Wire>', consecutiveFailures: 1 },
-        { name: 'Healthy', consecutiveFailures: 0 }],
-    } }));
+    const probes = [];
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === '/api/news/health') probes.push(request.url());
+    });
     await page.goto('/news.html#catch-up');
     await expect(page.locator('#visit-dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/news\.html$/);
-    const details = page.locator('details.news-alert');
-    await details.locator('summary').press('Enter');
-    await expect(details.locator('p').first()).toHaveText('Example <Wire>');
-    await expect(details.locator('p').last()).toContainText('All regions');
-    await expect(details.locator('wire')).toHaveCount(0);
+    await page.locator('#news-sources-coverage summary').press('Enter');
+    await expect(page.locator('#news-source-count')).toHaveText('21 sources we follow');
+    await expect(page.locator('main')).not.toContainText(/failed their most recent check|Which sources\?|endpoints healthy|live contract|health snapshot/i);
+    expect(probes).toEqual([]);
   });
 });

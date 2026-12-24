@@ -122,8 +122,8 @@ test('news reader surfaces governed provenance and rights without inventing trus
   await page.goto('/news.html');
 
   await expect(page.locator('#news-grid .news-card')).toHaveCount(2);
-  await expect(page.locator('#news-context-summary')).toContainText('21 rights records reviewed');
-  await expect(page.locator('#news-context-summary')).toContainText('3 reviewed rights states still unresolved');
+  await expect(page.locator('#news-context-summary')).toContainText('publishers we follow');
+  await expect(page.locator('#news-sources-coverage')).not.toContainText('rights records reviewed');
 
   const guardian = page.locator('.news-card').filter({ hasText: 'Restricted source story' });
   await guardian.locator('.news-source-context summary').click();
@@ -147,9 +147,9 @@ test('region coverage context changes with routing filter without claiming story
   await page.goto('/news.html');
   await page.getByRole('button', { name: 'Americas' }).click();
 
-  await expect(page.locator('#news-context-summary')).toContainText('5 source endpoints route into Americas');
-  await expect(page.locator('#news-context-gaps')).toContainText('concentrated in one source language');
-  await expect(page.locator('.news-context-caveat')).toContainText('not a claim about publisher origin, story locality');
+  await expect(page.locator('#news-context-summary')).toContainText('Americas · 5 sources in 1 language');
+  await expect(page.locator('#news-sources-coverage')).not.toContainText('Add reviewed non-English');
+  await expect(page.locator('.news-context-caveat')).toContainText('Regions group news sources');
 });
 
 test('core headlines survive complete trust-surface failure', async ({ page }) => {

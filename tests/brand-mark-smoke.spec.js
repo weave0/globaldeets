@@ -45,3 +45,23 @@ test.describe('mobile viewport', () => {
     expect(productButton.height).toBeGreaterThanOrEqual(44);
   });
 });
+
+test('reader masthead isolates the circular monogram next to a single wordmark', async ({ page }) => {
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({width, height: 720});
+    await page.goto('/news.html');
+    const logo = page.locator('header .site-logo-mark');
+    await expect(logo).toBeVisible();
+    const mark = await logo.boundingBox();
+    expect(mark.width).toEqual(mark.height);
+    expect(mark.width).toBeGreaterThanOrEqual(22);
+    const wordmark = page.locator('header .editorial-wordmark');
+    await expect(wordmark).toHaveText('GlobalDeets');
+    expect(mark.x + mark.width).toBeLessThanOrEqual((await wordmark.boundingBox()).x);
+    const style = await logo.evaluate(el => {
+      const s = window.getComputedStyle(el);
+      return [s.backgroundSize, parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)];
+    });
+    expect(style).toEqual(['172% 142%', mark.height]);
+  }
+});

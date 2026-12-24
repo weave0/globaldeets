@@ -81,20 +81,16 @@ test('mismatched news fingerprint cannot appear beside the reviewed registry',as
   await expect(page.locator('#coverage-reports')).toContainText('Reporting is unavailable');
   await expect(page.locator('#coverage-reports')).not.toContainText('Nigeria reporting');
 });
-test('failed, stale and unavailable health observations are distinguished',async({page})=>{
-  await setup(page,{failedProbe:true});await page.goto('/index.html');
-  await expect(page.locator('#coverage-sources')).toContainText('Latest feed probe failed');
-  await expect(page.locator('#coverage-sources')).not.toContainText('Last successful feed check');
-  await page.unroute('**/api/news**');
-});
-test('outdated health observation is labeled stale and registry mismatch is unavailable',async({page})=>{
-  await setup(page);await page.goto('/index.html');
-  await expect(page.locator('#coverage-sources')).toContainText('Stale successful feed observation');
-});
-test('bad health fingerprint does not mislabel publishers as failed',async({page})=>{
-  await setup(page,{badHealth:true});await page.goto('/index.html');
-  await expect(page.locator('#coverage-sources')).toContainText('Feed health unavailable');
-  await expect(page.locator('#coverage-sources')).not.toContainText('Latest feed probe failed');
+test('publisher map shows sources without running operational checks',async({page})=>{
+  const probes = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/news/health') probes.push(request.url());
+  });
+  await setup(page);
+  await page.goto('/index.html');
+  await expect(page.locator('#coverage-sources')).toContainText('Premium Times');
+  await expect(page.locator('.coverage-health')).toHaveCount(0);
+  expect(probes).toEqual([]);
 });
 test('rapid region changes cannot let a previous feed response overwrite current selection',async({page})=>{
   await setup(page);

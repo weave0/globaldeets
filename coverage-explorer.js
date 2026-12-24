@@ -11,12 +11,11 @@
     catch { return code; }
   };
   const state = {
-    region:'global', country:null, coverage:null, sources:null, health:null,
-    healthState:'pending', stories:null, registryState:'loading', requestVersion:0,
+    region:'global', country:null, coverage:null, sources:null,
+    stories:null, registryState:'loading', requestVersion:0,
     storiesController:null,
   };
   const TIMEOUT_MS = 12_000;
-  const HEALTH_STALE_MS = 24 * 60 * 60 * 1000;
   const status = $('#coverage-status'), list = $('#coverage-sources'), map = $('#coverage-map'),
     report = $('#coverage-reports'), metrics = $('#coverage-metrics'), heading = $('#coverage-selection'),
     summary = $('#coverage-summary'), feed = $('#coverage-feed-link'), gap = $('#coverage-gaps');
@@ -43,26 +42,6 @@
       clearTimeout(timer);
       if (signal) signal.removeEventListener('abort', onAbort);
     }
-  }
-  function validTime(value) {
-    const time = Date.parse(value || '');
-    return Number.isFinite(time) ? time : null;
-  }
-  function healthMessage(observation) {
-    if (state.healthState === 'pending') return 'Checking feed health separately…';
-    if (state.healthState !== 'ready') return 'Feed health unavailable; this is not evidence of a source outage.';
-    if (!observation) return 'No observation for this source in the latest health snapshot.';
-    const checkedTime = validTime(observation.lastFetchStartedAt || state.health?.generatedAt);
-    if (observation.lastError) {
-      return 'Latest feed probe failed' + (checkedTime ? ' (' + new Date(checkedTime).toLocaleString() + ')' : '') +
-        '. Last successful observation is not established by this probe.';
-    }
-    const successTime = validTime(observation.lastFetchSucceededAt);
-    if (!successTime) return 'Latest probe result lacks a confirmed successful fetch.';
-    const stale = Date.now() - successTime > HEALTH_STALE_MS;
-    return (stale ? 'Stale successful feed observation: ' : 'Last successful feed check: ') +
-      new Date(successTime).toLocaleString() +
-      (stale ? ' (older than 24 hours; current health unknown).' : '.');
   }
   function link(text, href, cls) {
     const valid = safeHref(href);
@@ -127,7 +106,6 @@
     feed.textContent = country ? 'Browse full news feed (not filtered to this country) →' : 'Open ' + labels[state.region].toLowerCase() + ' news feed →';
     list.replaceChildren();
     if (!subset.length) list.append(el('p','No monitored publisher origins or feeds match this selection. This does not mean journalism is absent here.','coverage-empty'));
-    const healthyById = new Map((state.health?.sourceHealth || []).map(s => [s.sourceId,s]));
     for (const source of subset) {
       const card = el('article',null,'coverage-source');
       card.append(el('h4',source.name));
@@ -135,8 +113,6 @@
       card.append(el('p','Publisher country: ' + (source.primaryCountry ? countryName(source.primaryCountry) : 'Unknown') + ' · Language: ' + language + ' · Scope: ' + (source.geographicScope || 'unknown')));
       const reviewDate = source.reviewedAt || state.sources.reviewedAt;
       card.append(el('p', 'Publisher provenance reviewed: ' + (reviewDate || 'date unavailable'), 'coverage-review-date'));
-      const observation = healthyById.get(source.sourceId);
-      card.append(el('p', healthMessage(observation), 'coverage-health'));
       const href = source.evidenceUrls?.map(safeHref).find(Boolean);
       if (href) card.append(link('Source provenance ↗',href,'coverage-evidence-link'));
       list.append(card);
@@ -197,20 +173,6 @@
     renderSelection(region,country);
     updateStories();
   }
-  async function loadHealth() {
-    try {
-      const health = await json('/api/news/health');
-      if (state.registryState !== 'ready') return;
-      if (health?.sourceFingerprint !== state.sources.sourceFingerprint ||
-          !Array.isArray(health.sourceHealth)) throw new Error('inconsistent health snapshot');
-      state.health = health;
-      state.healthState = 'ready';
-    } catch {
-      state.health = null;
-      state.healthState = 'unavailable';
-    }
-    render();
-  }
   async function loadMap() {
     try {
       const response = await fetch('/assets/world-coverage.svg');
@@ -262,8 +224,6 @@
       state.sources = sources;
       state.registryState = 'ready';
       render();
-      // Health is optional observational metadata, never a dependency of map or reports.
-      loadHealth();
       loadMap();
       updateStories();
     } catch {
