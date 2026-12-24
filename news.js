@@ -971,14 +971,18 @@
             : ''
         }
       </div>
-      ${buildOriginContext(item)}
-      ${buildSourceContext(item, provenance, admission)}`;
+      <div class="story-tools">
+        ${buildOriginContext(item)}
+        ${buildSourceContext(item, provenance, admission)}
+      </div>`;
     if (distributionData && !feedOfflineCopyAt &&
         distributionData.sourceFingerprint === feedSourceFingerprint) {
       const context = window.GDDistribution?.renderArticle(distributionData, item);
       if (context) card.append(context);
     }
-    addCompare(card, item, href);
+    const tools = card.querySelector('.story-tools');
+    addCompare(tools, item, href);
+    if (!tools.childElementCount) tools.remove();
     return card;
   }
 
