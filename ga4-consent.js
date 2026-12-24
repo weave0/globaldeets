@@ -63,6 +63,35 @@
     settings.type = 'button'; settings.id = 'gfd-analytics-settings'; settings.textContent = 'Analytics preferences';
     settings.addEventListener('click', () => { panel.hidden = !panel.hidden; });
     document.body.appendChild(settings);
+    if (document.body.classList.contains('gd-editorial')) {
+      const privacy = document.createElement('div');
+      privacy.id = 'reader-privacy';
+      privacy.tabIndex = -1;
+      document.body.insertBefore(privacy, document.querySelector('body > footer'));
+      privacy.append(settings, panel);
+      const menu = document.querySelector('.primary-nav .nav-more-menu');
+      if (menu) {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#reader-privacy';
+        link.textContent = 'Analytics preferences';
+        row.appendChild(link);
+        menu.appendChild(row);
+      }
+      function syncPanel() {
+        settings.setAttribute('aria-expanded', String(!panel.hidden));
+        settings.textContent = panel.hidden ? 'Analytics preferences' : 'Hide analytics options';
+      }
+      settings.setAttribute('aria-controls', panel.id);
+      settings.addEventListener('click', syncPanel);
+      panel.addEventListener('click', () => {
+        if (panel.hidden) {
+          syncPanel();
+          settings.focus({ preventScroll: true });
+        }
+      });
+      syncPanel();
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mount,{once:true});
   else mount();
