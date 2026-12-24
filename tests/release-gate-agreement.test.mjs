@@ -270,7 +270,7 @@ test('News hydration retains reviewed source-first subtitle and release-verifier
   const html = readFileSync(join(ROOT, 'news.html'), 'utf8');
   const app = readFileSync(join(ROOT, 'news.js'), 'utf8');
   const check = readFileSync(join(ROOT, 'tools/verify-reader-prod.js'), 'utf8');
-  for (const phrase of ['Live, source-linked headlines', 'original publisher', 'provenance', 'coverage limitations']) {
+  for (const phrase of ['We follow 21 sources', 'original publisher', 'headlines only']) {
     assert.ok(html.includes(phrase));
     assert.ok(check.includes("subtitle.includes('" + phrase + "')"));
   }

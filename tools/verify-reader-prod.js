@@ -140,10 +140,9 @@ async function verifyNews(page) {
     () => {
       const subtitle = document.querySelector('.news-page-subtitle')?.textContent || '';
       return (
-        subtitle.includes('Live, source-linked headlines') &&
+        subtitle.includes('We follow 21 sources') &&
         subtitle.includes('original publisher') &&
-        subtitle.includes('provenance') &&
-        subtitle.includes('coverage limitations')
+        subtitle.includes('headlines only')
       );
     },
     undefined,
