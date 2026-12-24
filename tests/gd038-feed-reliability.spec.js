@@ -91,7 +91,7 @@ test('a region deep link selects and requests that region', async ({ page }) => 
 
 test('a hung trust endpoint degrades only its own panel', async ({ page }) => {
   await routeNews(page, async (url, route) => {
-    if (url.pathname === '/api/news/health') return true; // never answers
+    if (url.pathname === '/api/news/coverage') return true; // never answers
     if (url.pathname !== '/api/news') return undefined;
     await route.fulfill(json(feed('global', 3)));
     return true;
@@ -99,9 +99,8 @@ test('a hung trust endpoint degrades only its own panel', async ({ page }) => {
 
   await page.goto('/news.html');
   await expect(page.locator('#news-grid .news-card')).toHaveCount(3);
-  await expect(page.locator('#news-source-count')).toHaveText('21 source endpoints in the live contract');
-  await expect(page.locator('#news-context-summary')).toContainText('21 rights records reviewed');
-  await expect(page.locator('#news-health-status')).toHaveText('Health snapshot temporarily unavailable', {
+  await expect(page.locator('#news-source-count')).toHaveText('21 sources we follow');
+  await expect(page.locator('#news-context-summary')).toHaveText('Coverage details are temporarily unavailable.', {
     timeout: 15_000,
   });
 });

@@ -1,7 +1,7 @@
 /**
  * GlobalDeets — News Feed Page Renderer
  * Fetches /api/news and renders region-filtered news cards.
- * Governed provenance, admission, coverage and health hydrate independently so
+ * Governed provenance, admission and coverage hydrate independently so
  * observability failures never block the core source-linked news experience.
  */
 (function () {
@@ -53,7 +53,7 @@
   let sourceById = new Map();
   let admissionById = new Map();
   let coverageData = null;
-  let healthData = null;
+  let coverageSettled = false;
   // GD-038 (F4): every feed request carries its own generation and region. A response is applied
   // only if it is still the newest request, so a slow earlier region can never overwrite a later
   // selection. Region resets abort the superseded request; "load more" never runs concurrently.
@@ -66,8 +66,6 @@
   let feedOfflineCopyAt = null;
   // functions/api/news.js caches the assembled feed for CACHE_TTL_SECONDS (900s).
   const SERVER_CACHE_MAX_MINUTES = 15;
-  // Coverage context shows "unavailable" only after both of its inputs have actually settled.
-  const coverageSettled = { coverage: false, admission: false };
 
   const preferences = new Set();
   let personal = false;
@@ -518,7 +516,7 @@
   }
 
   // Preserve the editorial source-and-coverage disclosure already rendered by HTML.
-  // Source health and admission details are hydrated independently below.
+  // Source and admission details are hydrated independently below.
 
   class FeedRequestError extends Error {
     constructor(kind, message) {
@@ -576,7 +574,6 @@
       settle(fetchJson('/api/news/sources'), applySources),
       settle(fetchJson('/api/news/admission'), applyAdmission),
       settle(fetchJson('/api/news/coverage'), applyCoverage),
-      settle(fetchJson('/api/news/health'), applyHealth),
     ]);
   }
 
@@ -594,18 +591,18 @@
       sourceById = new Map(sources.map(source => [source.sourceId, source]));
       const count = document.getElementById('news-source-count');
       if (count) {
-        count.textContent = `${sourceData.totalSources ?? sources.length} source endpoints in the live contract`;
+        count.textContent = `${sourceData.totalSources ?? sources.length} sources we follow`;
       }
       const sourceNote = document.querySelector('.news-source-inventory .news-sources-note');
       if (sourceNote) {
         const names = sources.map(source => source.name).filter(Boolean);
         sourceNote.textContent = names.length
           ? `Sources: ${names.join(' · ')}`
-          : 'Source inventory available in the Observatory.';
+          : 'See the Observatory for the full publisher list.';
       }
     } else {
       const count = document.getElementById('news-source-count');
-      if (count) count.textContent = 'Source inventory temporarily unavailable';
+      if (count) count.textContent = 'Publisher list temporarily unavailable';
       console.warn('GlobalDeets source inventory unavailable:', sourcesResult.reason);
     }
     drawChoices('my-publishers', [...sourceById.values()]
@@ -620,12 +617,10 @@
       const admissionData = admissionResult.value;
       const admissions = Array.isArray(admissionData.liveAdmissions) ? admissionData.liveAdmissions : [];
       admissionById = new Map(admissions.map(entry => [entry.sourceId, entry]));
-      window.__globalDeetsAdmissionSummary = admissionData.summary || null;
     } else {
       console.warn('GlobalDeets source admission unavailable:', admissionResult.reason);
     }
-    coverageSettled.admission = true;
-    renderCoverageContext();
+
     renderVisibleCards();
   }
 
@@ -635,105 +630,29 @@
     } else {
       console.warn('GlobalDeets coverage context unavailable:', coverageResult.reason);
     }
-    coverageSettled.coverage = true;
+    coverageSettled = true;
     renderCoverageContext();
-  }
-
-  function applyHealth(healthResult) {
-    if (healthResult.status === 'fulfilled') {
-      healthData = healthResult.value;
-      const healthNode = document.getElementById('news-health-status');
-      if (healthNode) {
-        const healthy = Number.isFinite(healthData.healthySources) ? healthData.healthySources : '—';
-        const total = Number.isFinite(healthData.totalSources) ? healthData.totalSources : '—';
-        healthNode.textContent = `${healthy}/${total} endpoints healthy · checked ${formatSnapshotTime(healthData.generatedAt)}`;
-      }
-      renderAlerts();
-    } else {
-      const healthNode = document.getElementById('news-health-status');
-      if (healthNode) healthNode.textContent = 'Health snapshot temporarily unavailable';
-      console.warn('GlobalDeets health snapshot unavailable:', healthResult.reason);
-    }
   }
 
   function renderCoverageContext() {
     const summary = document.getElementById('news-context-summary');
-    const gaps = document.getElementById('news-context-gaps');
-    if (!summary || !gaps) return;
-
-    const admissionSummary = window.__globalDeetsAdmissionSummary;
-    if (!coverageData && !admissionSummary) {
-      if (!coverageSettled.coverage || !coverageSettled.admission) return;
-      summary.textContent =
-        'Coverage context is temporarily unavailable. Headlines and original publisher links remain available.';
-      gaps.replaceChildren();
+    if (!summary || !coverageSettled) return;
+    if (!coverageData) {
+      summary.textContent = 'Coverage details are temporarily unavailable.';
       return;
     }
-
-    const region =
-      currentRegion === 'global'
-        ? null
-        : Array.isArray(coverageData?.regions)
-          ? coverageData.regions.find(item => item.region === currentRegion)
-          : null;
-    const pieces = [];
-    if (region) {
-      pieces.push(`${region.sourceCount ?? '—'} source endpoints route into ${REGION_LABELS[currentRegion]}`);
-      if (Number.isFinite(region.languageCount)) {
-        pieces.push(
-          `${region.languageCount} source language${region.languageCount === 1 ? '' : 's'} represented`
-        );
-      }
-    } else if (Number.isFinite(coverageData?.totalSources)) {
-      pieces.push(`${coverageData.totalSources} live source endpoints across the portfolio`);
+    const region = Array.isArray(coverageData.regions)
+      ? coverageData.regions.find(item => item.region === currentRegion)
+      : null;
+    if (currentRegion === 'global' || !Number.isInteger(region?.sourceCount)) {
+      summary.textContent = 'This selection reflects the publishers we follow. Some countries and languages have more coverage than others.';
+      return;
     }
-    if (Number.isFinite(admissionSummary?.reviewedSources)) {
-      pieces.push(`${admissionSummary.reviewedSources} rights records reviewed`);
-    }
-    if (Array.isArray(admissionSummary?.unknownRightsSourceIds)) {
-      pieces.push(
-        `${admissionSummary.unknownRightsSourceIds.length} reviewed rights state${admissionSummary.unknownRightsSourceIds.length === 1 ? '' : 's'} still unresolved`
-      );
-    }
-    summary.textContent = pieces.length
-      ? pieces.join(' · ')
-      : 'Governed source and coverage records are available.';
-
-    const relevant = relevantCoverageGaps(coverageData?.gaps);
-    gaps.replaceChildren(
-      ...relevant.map(gap => {
-        const item = document.createElement('div');
-        item.className = 'news-context-gap';
-        item.dataset.severity = gap.severity || 'info';
-        const label = gap.detail || gap.type || gap.id || 'Coverage limitation';
-        item.innerHTML = `<span class="news-context-gap-label">${escapeHtml(label)}</span>${gap.nextAction ? `<span class="news-context-gap-action">${escapeHtml(gap.nextAction)}</span>` : ''}`;
-        return item;
-      })
-    );
-  }
-
-  function relevantCoverageGaps(value) {
-    const gaps = Array.isArray(value) ? value : [];
-    const regional =
-      currentRegion === 'global'
-        ? gaps
-        : gaps.filter(
-            gap => !gap.region || gap.region === currentRegion || gap.routingRegion === currentRegion
-          );
-    return regional
-      .filter(gap => gap && (gap.severity === 'high' || gap.severity === 'medium'))
-      .slice(0, 3);
-  }
-
-  function formatSnapshotTime(iso) {
-    if (!iso) return 'time unavailable';
-    const date = new Date(iso);
-    const ageMs = Date.now() - date.getTime();
-    if (Number.isNaN(ageMs)) return 'time unavailable';
-    if (ageMs < 60_000) return 'just now';
-    if (ageMs < 3_600_000) return `${Math.max(1, Math.round(ageMs / 60_000))}m ago`;
-    if (ageMs < 86_400_000) return `${Math.round(ageMs / 3_600_000)}h ago`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const count = region.sourceCount;
+    const languages = region.languageCount;
+    const scope = Number.isInteger(languages) && languages > 0
+      ? ` in ${languages} language${languages === 1 ? '' : 's'}` : '';
+    summary.textContent = `${REGION_LABELS[currentRegion]} · ${count} source${count === 1 ? '' : 's'}${scope}`;
   }
 
   function renderTabs() {
@@ -1271,7 +1190,7 @@
           <p class="news-rights-state"><strong>${escapeHtml(RIGHTS_LABELS[status] || humanize(status))}.</strong> ${escapeHtml(explanation)}</p>
           ${facts.length ? `<div class="news-source-facts">${facts.join('')}</div>` : ''}
           <p class="news-source-context-caveat">These records describe provenance, source role, scope, and reuse permission. They are not a truth score, quality score, bias rating, or claim that this story occurred within the publisher's reviewed scope.</p>
-          <a href="/observatory/coverage/">Inspect portfolio evidence and gaps →</a>
+          <a href="/observatory/coverage/">Explore publisher coverage →</a>
         </div>
       </details>`;
   }
@@ -1417,7 +1336,7 @@
     }
     const retrieved = feedRetrievedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     node.textContent = window.__globalDeetsNewsCached
-      ? `retrieved ${retrieved} · server copy up to ${SERVER_CACHE_MAX_MINUTES} min old`
+      ? `retrieved ${retrieved} · updates may take up to ${SERVER_CACHE_MAX_MINUTES} min old`
       : `retrieved ${retrieved}`;
   }
 
@@ -1436,43 +1355,8 @@
         `You appear to be offline. These stories were saved ${when} and may be out of date.`,
       ]);
     }
-    const healthy = healthData?.healthySources;
-    const totalSources = healthData?.totalSources;
-    if (Number.isFinite(healthy) && Number.isFinite(totalSources) && healthy < totalSources) {
-      const failing = totalSources - healthy;
-      alerts.push([
-        'partial',
-        `${failing} of ${totalSources} sources failed their most recent check, so some stories may be missing.`,
-      ]);
-    }
-    const previous = container.querySelector('details[data-alert="partial"]');
-    const restoreFocus = previous?.contains(document.activeElement);
     container.replaceChildren(
       ...alerts.map(([kind, text]) => {
-        if (kind === 'partial' && Array.isArray(healthData.sourceHealth)) {
-          const names = new Set(healthData.sourceHealth
-            .filter(row => row?.consecutiveFailures > 0 && typeof row.name === 'string')
-            .map(row => row.name.trim()).filter(Boolean));
-          // Only show a list when the snapshot accounts for every failure.
-          if (names.size === totalSources - healthy) {
-            const details = document.createElement('details');
-            details.className = 'news-alert';
-            details.dataset.alert = kind;
-            details.open = !!previous?.open;
-            const summary = document.createElement('summary');
-            summary.textContent = text;
-            const hint = document.createElement('span');
-            hint.textContent = ' Which sources?';
-            summary.append(hint);
-            const list = document.createElement('p');
-            list.textContent = Array.from(names).join(' · ');
-            const note = document.createElement('p');
-            note.textContent = 'All regions · Checked ' + formatSnapshotTime(healthData.generatedAt)
-              + '. A failed feed check does not mean the publisher’s website is down.';
-            details.append(summary, list, note);
-            return details;
-          }
-        }
         const item = document.createElement('p');
         item.className = 'news-alert';
         item.dataset.alert = kind;
@@ -1480,7 +1364,6 @@
         return item;
       })
     );
-    if (restoreFocus) container.querySelector('details > summary')?.focus({ preventScroll: true });
   }
 
   function escapeHtml(str) {

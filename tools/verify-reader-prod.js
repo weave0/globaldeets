@@ -108,7 +108,7 @@ async function waitForNewsTrust(page) {
     () =>
       document
         .querySelector('#news-trust-bar')
-        ?.textContent?.includes('21 source endpoints in the live contract'),
+        ?.textContent?.includes('21 sources we follow'),
     undefined,
     { timeout: 20_000 }
   );
@@ -127,7 +127,7 @@ async function verifyNews(page) {
   requireCondition(rawResponse.ok(), `news document returned HTTP ${rawResponse.status()}`);
   const rawHtml = await rawResponse.text();
   requireCondition(
-    rawHtml.includes('21 governed source endpoints'),
+    rawHtml.includes('We follow 21 sources'),
     'raw news HTML does not describe the 21-source governed portfolio'
   );
   requireCondition(
