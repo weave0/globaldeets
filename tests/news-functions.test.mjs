@@ -615,3 +615,51 @@ test('catch-up distinguishes supplied RSS dates from missing and invalid fallbac
   assert.equal(items.length, 3);
   assert.deepEqual(items.filter(item => item.feedDated).map(item => item.headline), ['Report 0']);
 });
+
+test('health cold start parses feeds and distinguishes HTTP success from usable stories', async t => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  const now = Date.now();
+  const date = ms => new Date(ms).toUTCString();
+  const rss = dates => new Response('<rss><channel>' + dates.map((d, i) =>
+    '<item><title>Report ' + i + '</title><link>https://example.com/' + i + '</link>' +
+    (d ? '<pubDate>' + d + '</pubDate>' : '') + '</item>').join('') +
+    '</channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
+  const byUrl = new Map([
+    [SOURCES[0].url, () => new Response('<html>Denied</html>', { status: 200, headers: { 'content-type': 'text/html' } })],
+    [SOURCES[1].url, () => new Response('Denied', { status: 403 })],
+    [SOURCES[2].url, () => rss([date(now - 3600000), date(now + 86400000), ''])],
+    [SOURCES[3].url, () => rss([date(now - 7 * 86400000)])],
+    [SOURCES[4].url, () => rss([''])],
+    [SOURCES[5].url, () => rss([date(now + 86400000)])],
+  ]);
+  let requests = 0;
+  globalThis.fetch = async url => {
+    requests++;
+    return (byUrl.get(url) || (() => new Response('Missing', { status: 404 })))();
+  };
+  const kv = makeKv();
+  const env = { NEWS_CACHE: kv };
+  const json = await (await getNewsHealth({ env, request: request('/api/news/health') })).json();
+  assert.equal(requests, SOURCES.length);
+  assert.equal(json.healthySources, 4);
+  assert.equal(json.freshSources, 1);
+  assert.equal(json.freshnessWindowHours, 72);
+  const [html, denied, fresh, stale, undated, future] = json.sourceHealth;
+  assert.equal(html.lastStatus, 200);
+  assert.equal(html.storyCount, 0);
+  assert.equal(html.freshnessState, 'unavailable');
+  assert.equal(denied.lastStatus, 403);
+  assert.equal(fresh.storyCount, 3);
+  assert.equal(fresh.publisherDatedStoryCount, 2);
+  assert.equal(fresh.futureDatedStoryCount, 1);
+  assert.equal(fresh.newestPublisherDatedAt, new Date(date(now - 3600000)).toISOString());
+  assert.equal(fresh.freshnessState, 'fresh');
+  assert.equal(stale.freshnessState, 'stale');
+  assert.equal(undated.freshnessState, 'unknown');
+  assert.equal(future.freshnessState, 'unknown');
+  assert.equal(future.newestPublisherDatedAt, null);
+  const cached = await (await getNewsHealth({ env, request: request('/api/news/health') })).json();
+  assert.deepEqual(cached.sourceHealth, json.sourceHealth);
+  assert.equal(requests, SOURCES.length, 'cached health must not fetch again');
+});

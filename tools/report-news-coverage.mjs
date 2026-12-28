@@ -115,6 +115,10 @@ export function buildCoverageReport({ capturedAt, baseUrl, core, feeds }) {
         lastError: observation.lastError || null,
         lastFetchSucceededAt: observation.lastFetchSucceededAt || null,
         snapshotStoryCount: observation.storyCount ?? null,
+        freshnessState: observation.freshnessState || 'unknown',
+        publisherDatedStoryCount: observation.publisherDatedStoryCount ?? null,
+        futureDatedStoryCount: observation.futureDatedStoryCount ?? null,
+        newestPublisherDatedAt: observation.newestPublisherDatedAt ?? null,
         appearancesInSampledViews: sourceAppearances.get(entry.sourceId) || 0,
       };
     })
@@ -194,6 +198,20 @@ export function buildCoverageReport({ capturedAt, baseUrl, core, feeds }) {
       healthySources: core.health.body.healthySources ?? null,
       totalSources: core.health.body.totalSources ?? health.length,
       observedHealthStates: healthCounts,
+      freshnessWindowHours: core.health.body.freshnessWindowHours ?? null,
+      freshSources: core.health.body.freshSources ?? null,
+      byFreshnessState: countBy(sources, source => source.freshnessState),
+      byRoutingRegion: [...new Set(sources.map(source => source.feedRoutingRegion))]
+        .sort().map(region => {
+          const rows = sources.filter(source => source.feedRoutingRegion === region);
+          return {
+            region,
+            configured: rows.length,
+            healthy: rows.filter(source => source.healthState === 'healthy').length,
+            fresh: rows.filter(source => source.freshnessState === 'fresh').length,
+            unknownFreshness: rows.filter(source => source.freshnessState === 'unknown').length,
+          };
+        }),
       sourcesWithErrors: sources
         .filter(source => source.healthState === 'error')
         .map(source => ({
@@ -219,7 +237,7 @@ export function buildCoverageReport({ capturedAt, baseUrl, core, feeds }) {
     researchCandidates: candidates,
     interpretationLimits: [
       'Feed routing region, publisher country/editorial scope, and story event location are separate; this inventory does not measure event geography.',
-      'Endpoint health measures the recorded fetch/parse observation, not rights, reporting quality, or source independence.',
+      'Endpoint health measures the recorded fetch/parse observation, not rights, reporting quality, or source independence. Freshness uses non-future publisher dates from the bounded parsed sample, not retrieval timestamps.',
       'Rights and endpoint-authority states reproduce the reviewed admission ledger; they are not legal conclusions.',
       'Feed views are page-limited snapshots. Repeated appearances across region views are not distinct reports.',
       'The coverage contract reports zero primary-source inputs; publisher and agency feeds are not primary-source documents merely because they report an event.',
@@ -310,6 +328,7 @@ function summarizeFeed(region, body) {
     oldestPublishedAt: publicationTimes.length
       ? new Date(Math.min(...publicationTimes)).toISOString()
       : null,
+    distinctIdentifiedPublishers: new Set(items.map(item => item.sourceId).filter(Boolean)).size,
     storiesBySource: countBy(items, item => item.sourceId || 'unknown'),
     storiesByAllowedUseStatus: countBy(items, item => item.allowedUseStatus || 'unknown'),
     storiesByDisplayMode: countBy(items, item => item.displayMode || 'unknown'),
