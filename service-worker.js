@@ -91,12 +91,17 @@ async function normalizeHtmlResponse(response) {
 
 function precache(cache, path) {
   const accept = path.endsWith('.css') ? 'text/css' : '*/*';
-  return fetch(new Request(path, { headers: { Accept: accept } })).then(async response => {
+  // Revalidate shell files during updates. Store the version requested by the
+  // homepage as well as the canonical asset for older offline documents.
+  const versioned = path === 'coverage-explorer.js' || path === 'coverage-explorer.css';
+  const asset = versioned ? path + '?v=72' : path;
+  return fetch(new Request(asset, { cache: 'no-cache', headers: { Accept: accept } })).then(async response => {
     if (!response.ok || !hasExpectedType(path, response)) {
       throw new Error(`precache rejected ${path}: HTTP ${response.status} ${response.headers.get('content-type')}`);
     }
     // Pages redirects .html requests to clean URLs. A redirected Response cannot
     // satisfy a different offline navigation URL; cache a URL-neutral HTML response.
+    if (versioned) await cache.put(asset, response.clone());
     return cache.put(path, (path.endsWith('.html') || (response.headers.get('content-type') || '').includes('text/html'))
       ? await normalizeHtmlResponse(response) : response);
   });

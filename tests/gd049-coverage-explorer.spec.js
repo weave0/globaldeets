@@ -156,3 +156,13 @@ test('country selection still works without map artwork',async({page})=>{
   await expect(page.locator('#coverage-sources .coverage-visit')).toHaveAttribute('href','https://www.theeastafrican.co.ke/');
   await expect(page.locator('#coverage-reports')).toContainText('No reports from the selected');
 });
+
+test('phone map remains clear of the floating shortcut', async ({page}) => {
+  await page.setViewportSize({width:360,height:640});
+  await setup(page);
+  await page.goto('/index.html');
+  await page.locator('#coverage-map svg').scrollIntoViewIfNeeded();
+  await expect(page.locator('#scrollToTop')).toHaveClass(/over-coverage/);
+  await expect(page.locator('#scrollToTop')).toBeHidden();
+  await expect(page.locator('.coverage-footer a[href="#desk-title"]')).toBeVisible();
+});
