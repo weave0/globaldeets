@@ -87,62 +87,72 @@
     </header>
 
     <main id="main-content" class="desk-page">
-      <h1 class="desk-title">Browse the desk</h1>
+      <h1 class="desk-title">Browse <span>the desk</span></h1>
       <p class="desk-page-intro">
-        Browse current reporting by feed region, or see every publisher we monitor. Feed regions
-        group publishers by where their coverage is routed. They are not claims about where a
-        story happened. Stories are not yet sorted into topics, so this page offers no topic
-        browsing.
+        Choose a region to read recent headlines. Regions group publishers by coverage area, so a story can be about events anywhere.
       </p>
 
       <section aria-labelledby="browse-regions-title">
-        <h2 id="browse-regions-title" class="desk-section-title">By feed region</h2>
+        <h2 id="browse-regions-title" class="desk-section-title">News by region</h2>
         <ul id="browse-regions" class="browse-regions">
           <li>
             <a class="browse-region" href="news.html?region=americas" data-region="americas">
               <strong>Americas</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
           <li>
             <a class="browse-region" href="news.html?region=europe" data-region="europe">
               <strong>Europe</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
           <li>
             <a class="browse-region" href="news.html?region=asia" data-region="asia">
               <strong>Asia</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
           <li>
             <a class="browse-region" href="news.html?region=middle-east" data-region="middle-east">
               <strong>Middle East</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
           <li>
             <a class="browse-region" href="news.html?region=africa" data-region="africa">
               <strong>Africa</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
           <li>
             <a class="browse-region" href="news.html?region=pacific" data-region="pacific">
               <strong>Pacific</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
           <li>
             <a class="browse-region" href="news.html?region=global" data-region="global">
-              <strong>Global desks</strong>
-              <span class="browse-region-count">Latest stories routed to this feed</span>
+              <strong>All regions</strong>
+              <span class="browse-region-count">Read headlines →</span>
             </a>
           </li>
         </ul>
       </section>
 
+      <section class="language-window" aria-labelledby="language-window-title">
+        <h2 id="language-window-title">Read in more languages</h2>
+        <p>Explore local reporting on publishers’ own sites.</p>
+        <nav aria-label="New language editions">
+          <a href="source-discovery.html?lang=lg"><span lang="lg">Luganda</span>Uganda</a>
+          <a href="source-discovery.html?lang=kl"><span lang="kl">Kalaallisut</span>Greenland</a>
+          <a href="source-discovery.html?lang=mr"><span lang="mr">मराठी</span>Marathi</a>
+          <a href="source-discovery.html?lang=eu"><span lang="eu">Euskara</span>Basque</a>
+          <a href="source-discovery.html?lang=se"><span lang="se">Davvisámegiella</span>Northern Sámi</a>
+          <a href="source-discovery.html?lang=sm"><span lang="sm">Gagana Samoa</span>Samoan</a>
+        </nav>
+        <a href="source-discovery.html?status=all">All publishers and languages →</a>
+      </section>
       <section aria-labelledby="browse-sources-title" class="desk-explore">
         <h2 id="browse-sources-title" class="desk-section-title">Publishers we monitor</h2>
         <p class="desk-note">
@@ -150,7 +160,12 @@
           take place. Rights and provenance details are in the
           <a href="/observatory/coverage/">Coverage &amp; Evidence Observatory</a>.
         </p>
-        <ul id="browse-sources" class="browse-sources" aria-live="polite">
+        <div class="desk-filters" hidden id="publisher-filters">
+          <label>Find a publisher<input id="publisher-search" type="search" placeholder="Name, country or language" aria-controls="browse-sources" /></label>
+          <button type="button" id="publisher-clear">Clear</button>
+          <span id="publisher-results" role="status"></span>
+        </div>
+        <ul id="browse-sources" class="browse-sources">
           <li class="desk-state">Loading the source list…</li>
         </ul>
       </section>

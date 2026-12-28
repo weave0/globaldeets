@@ -14,6 +14,7 @@ function story(id, published, extra = {}) {
     headline: `Story ${id}`,
     sourceUrl: `https://example.com/${id}`,
     region: 'americas',
+    feedDated: true,
     published,
     displayMode: 'headline-link',
     ...extra,

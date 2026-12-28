@@ -79,3 +79,14 @@ test('GD-066 exports only sampled subscription URLs at the publisher origin',()=
   const tampered=DIRECT_DISCOVERY.map(x=>x.id==='isolezwe'?{...x,subscriptionUrl:'https://example.com/rss/'}:x);
   assert.equal(validateDiscovery(RESEARCH_DISCOVERY,tampered).valid,false);
 });
+
+test('GD-073 language destinations are direct links with no ingestion or export',()=>{
+  const rows = buildDiscovery().entries.filter(r=>r.reviewedAt==='2026-12-27' && r.status==='link-only');
+  assert.deepEqual(rows.flatMap(r=>r.languages).sort(),['eu','kl','lg','mr','se','sm']);
+  for (const row of rows) {
+    assert.ok(row.evidenceUrls.includes(row.url));
+    assert.equal(row.rights,'not-reviewed');
+    assert.equal(row.subscriptionUrl,undefined);
+    assert.ok(!SOURCES.some(source=>source.url===row.url));
+  }
+});

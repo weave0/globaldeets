@@ -19,6 +19,7 @@
   // Browser locale bundles vary. Keep directory language names discoverable
   // even if Intl.DisplayNames cannot load the requested native locale.
   const localNames = new Map(Object.entries({
+    lg:'Luganda', kl:'Kalaallisut', mr:'मराठी', eu:'Euskara', se:'Davvisámegiella', sm:'Gagana Samoa',
     am:'አማርኛ', ar:'العربية', bn:'বাংলা', en:'English', es:'Español',
     fa:'فارسی', fr:'Français', ha:'Hausa', hi:'हिन्दी', id:'Bahasa Indonesia',
     ig:'Igbo', ja:'日本語', mi:'Te reo Māori', ml:'മലയാളം', ms:'Bahasa Melayu',
