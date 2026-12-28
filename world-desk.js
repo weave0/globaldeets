@@ -470,7 +470,7 @@
       const fetched = new Date();
       const input = document.getElementById('timeline-search');
       function draw() {
-        const query = input.value.trim().toLowerCase();
+        const query = input?.value.trim().toLowerCase() || '';
         const visible = items.filter(item => !query || [item.headline,item.source]
           .some(value => String(value || '').toLowerCase().includes(query)));
         const groups = new Map();
@@ -509,12 +509,15 @@
           status.textContent = notes.join(' · ');
         }
       }
-      input.oninput = draw;
-      document.getElementById('timeline-clear').onclick = () => {
-        input.value = '';
-        draw();
-        input.focus();
-      };
+      const clear = document.getElementById('timeline-clear');
+      if (input && clear) {
+        input.oninput = draw;
+        clear.onclick = () => {
+          input.value = '';
+          draw();
+          input.focus();
+        };
+      }
       draw();
       document.body.dataset.timeline = 'ready';
     } catch (error) {
@@ -596,6 +599,9 @@
     );
     const input = document.getElementById('publisher-search');
     const count = document.getElementById('publisher-results');
+    // Older cached HTML can receive this script before the new controls arrive.
+    document.body.dataset.browse = 'ready';
+    if (!input || !count) return;
     const cards = Array.from(sourceList.children);
     function filterPublishers() {
       const query = input.value.trim().toLowerCase();
@@ -618,7 +624,6 @@
     };
     document.getElementById('publisher-filters').hidden = false;
     filterPublishers();
-    document.body.dataset.browse = 'ready';
   }
 
   function init() {
@@ -641,9 +646,11 @@
     if (timeline) {
       const region = document.getElementById('timeline-region');
       const selected = new URLSearchParams(location.search).get('region');
-      for (const key of REGIONS) region.append(el('option',{value:key},REGION_LABELS[key]));
-      region.value = REGIONS.includes(selected) ? selected : 'global';
-      document.getElementById('timeline-filters').hidden = false;
+      if (region) {
+        for (const key of REGIONS) region.append(el('option',{value:key},REGION_LABELS[key]));
+        region.value = REGIONS.includes(selected) ? selected : 'global';
+        document.getElementById('timeline-filters').hidden = false;
+      }
       renderTimeline(timeline);
     }
     const browse = document.getElementById('browse-regions');

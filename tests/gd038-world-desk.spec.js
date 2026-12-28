@@ -328,3 +328,20 @@ test('Timeline omits ingestion dates, filters groups and submits the chosen regi
   await expect(page).toHaveURL(/region=asia/);
   await expect(page.locator('#timeline-status')).toContainText('Asia');
 });
+
+test('older pages without filters still render publishers and dated reports',async({page})=>{
+  await mockApi(page);
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  for(const path of ['categories','timeline']){
+    await page.route('**/'+path+'.html',async route=>{
+      const response=await route.fetch();
+      const body=(await response.text()).replace(/<div class="desk-filters"[\s\S]*?<\/div>/,'');
+      await route.fulfill({response,body});
+    });
+    await page.goto('/'+path+'.html');
+    await expect(page.locator('.desk-filters')).toHaveCount(0);
+    await expect(page.locator(path==='categories'?'.browse-source':'.timeline-item .desk-story').first()).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
