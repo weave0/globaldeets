@@ -77,16 +77,31 @@
     'the-east-african': 'https://www.theeastafrican.co.ke/',
   }));
 
+  const picker = $('#coverage-country');
+  function buildCountries() {
+    if (!picker) return;
+    const codes = [...new Set(state.sources.sources.map(s => s.primaryCountry)
+      .filter(code => /^[A-Z]{2}$/.test(code)))];
+    codes.sort((a,b) => countryName(a).localeCompare(countryName(b),'en'));
+    for (const code of codes) {
+      const option = el('option',countryName(code));
+      option.value = code;
+      picker.append(option);
+    }
+    picker.disabled = false;
+    picker.addEventListener('change', () => select('global',picker.value || null));
+  }
+
   function renderSelection(region, country) {
     if (state.registryState !== 'ready') return;
     state.region = regions.includes(region) ? region : 'global';
     state.country = country || null;
+    if (picker) picker.value = state.country || '';
     root.querySelectorAll('[data-coverage-region]').forEach(b => {
       const chosen = b.dataset.coverageRegion === state.region && !state.country;
       b.setAttribute('aria-pressed',String(chosen));
     });
-    if (state.country) root.querySelectorAll('[data-coverage-region]').forEach(b => b.setAttribute('aria-pressed','false'));
-    render();
+    list.scrollTop = 0;
   }
   root.querySelectorAll('[data-coverage-region]').forEach(b => b.addEventListener('click',() => select(b.dataset.coverageRegion,null)));
   $('#coverage-reset').addEventListener('click',() => select('global',null));
@@ -99,14 +114,21 @@
   }
   function renderMap() {
     const origins = new Set((state.sources?.sources || []).map(s => s.primaryCountry).filter(Boolean));
+    const matches = new Set(sourcesForSelection().map(s => s.primaryCountry));
     map.querySelectorAll('path[id]').forEach(path => {
       const code = path.id.toUpperCase();
       const monitored = origins.has(code);
       path.classList.toggle('is-covered',monitored);
       path.classList.toggle('is-selected',code === state.country);
       path.setAttribute('aria-label',countryName(code) + (monitored ? ': monitored publisher origin' : ': no publisher origin in registry'));
-      path.setAttribute('role','button');
-      path.setAttribute('tabindex',monitored ? '0' : '-1');
+      path.classList.toggle('is-muted',monitored && !matches.has(code));
+      if (monitored) {
+        path.setAttribute('role','button');
+        path.setAttribute('aria-pressed',String(code === state.country));
+        path.setAttribute('tabindex','0');
+      } else {
+        path.setAttribute('aria-hidden','true');
+      }
       let title = path.querySelector('title');
       if (!title) { title = document.createElementNS('http://www.w3.org/2000/svg','title');path.prepend(title); }
       title.textContent = countryName(code) + (monitored ? ' — source details' : ' — no monitored publisher origin');
@@ -116,21 +138,31 @@
     if (state.registryState !== 'ready') return;
     const subset = sourcesForSelection();
     const country = state.country ? countryName(state.country) : null;
-    heading.textContent = country ? country + ' — publisher origins' : labels[state.region] + ' — publisher feeds';
+    heading.textContent = country ? country : labels[state.region];
     const selectedIds = new Set(subset.map(s => s.sourceId));
     const languages = [...new Set(subset.flatMap(s => s.sourceLanguages || []))].sort();
     const countries = new Set(subset.map(s => s.primaryCountry).filter(Boolean));
     metrics.replaceChildren();
-    for (const [number,label] of [[subset.length,'Monitored feeds'],[countries.size,'Publisher-origin countries'],[languages.length,'Source languages']]) {
+    for (const [number,label] of [[subset.length,'Publishers'],[countries.size,'Countries'],[languages.length,'Languages']]) {
       const cell = el('div',null,'coverage-metric');
       cell.append(el('strong',String(number)),el('span',label));
       metrics.append(cell);
     }
-    summary.textContent = country ? 'Selected country denotes registered publisher origin only; it does not locate news events.' : 'Feed regions are routing groups, not the locations of news events. Global publishers are listed under All publishers.';
+    summary.textContent = country ? 'The country shows where a publisher is based. It does not locate news events.' : 'Regions group publishers. Select a country to see all publishers based there, including those with global coverage.';
     feed.href = 'news.html?region=' + encodeURIComponent(state.region);
     feed.textContent = country ? 'Browse full news feed (not filtered to this country) →' : 'Open ' + labels[state.region].toLowerCase() + ' news feed →';
+    // Do not rebuild focused publisher links when a report request settles.
+    const selectionKey = state.country || state.region;
+    if (list.dataset.selection !== selectionKey) {
+      list.dataset.selection = selectionKey;
+      renderPublishers(subset);
+    }
+    renderReports(selectedIds, subset.length, country);
+    renderMap();
+  }
+  function renderPublishers(subset) {
     list.replaceChildren();
-    if (!subset.length) list.append(el('p','No monitored publisher origins or feeds match this selection. This does not mean journalism is absent here.','coverage-empty'));
+    if (!subset.length) list.append(el('p','No publishers in this selection. Explore the directory for more sources.','coverage-empty'));
     for (const source of subset) {
       const card = el('article',null,'coverage-source');
       card.append(el('h4',source.name));
@@ -144,21 +176,26 @@
       if (href) card.append(link('Source provenance ↗',href,'coverage-evidence-link'));
       list.append(card);
     }
-    const regionGaps = state.coverage?.gaps?.filter(g => g.region === state.region || (state.region === 'global' && !state.country && g.region == null)) || [];
+  }
+  function renderReports(selectedIds, count, country) {
+    const regionGaps = state.country ? [] : state.coverage?.gaps?.filter(g => g.region === state.region || (state.region === 'global' && !state.country && g.region == null)) || [];
     gap.replaceChildren();
+    gap.hidden = !regionGaps.length;
     if (regionGaps.length) {
-      gap.append(el('h4','Recorded source-portfolio gaps'));
-      regionGaps.forEach(g => gap.append(el('p',g.detail || g.id)));
-    } else gap.append(el('p','No region-specific policy gap is recorded in the current inventory. This does not establish complete coverage.'));
+      gap.append(el('h4','Coverage notes'));
+      regionGaps.filter(g => g.detail).forEach(g => gap.append(el('p',g.detail)));
+    }
     report.replaceChildren();
-    if (!state.stories) {
-      report.append(el('p','Reporting is unavailable or has not been checked. Configured feeds are not proof of current articles.'));
+    if (state.storiesController) {
+      report.append(el('p','Loading recent reports…'));
+    } else if (!state.stories) {
+      report.append(el('p','Reporting is unavailable right now. Visit a publisher directly below.'));
     } else {
       const items = state.stories.items.filter(item => {
         const id = item.sourceId;
         return selectedIds.has(id);
-      }).slice(0,6);
-      if (!items.length) report.append(el('p','No reports from the selected publisher inputs appear in the current feed sample. This is not a worldwide news absence.'));
+      }).filter(item => safeHref(item.sourceUrl)).slice(0,6);
+      if (!items.length) report.append(el('p','No reports from the selected publishers appear in this sample. Try their websites below.'));
       for (const item of items) {
         const article = el('article',null,'coverage-report');
         article.append(link(item.headline || 'Open original report',item.sourceUrl,'coverage-report-link'));
@@ -166,8 +203,8 @@
         report.append(article);
       }
     }
-    renderMap();
-    status.textContent = 'Showing ' + subset.length + ' monitored publisher inputs for ' + (country || labels[state.region]) + '.';
+    status.textContent = count + (count === 1 ? ' publisher' : ' publishers') +
+      (country ? ' based in ' + country : state.region === 'global' ? ' worldwide' : ' in the ' + labels[state.region] + ' selection');
   }
   async function updateStories() {
     // Only the newest selection can commit report data; canceled or delayed replies
@@ -180,7 +217,7 @@
     render();
     try {
       const data = await json('/api/news?region=' +
-        encodeURIComponent(state.country ? 'global' : state.region) + '&limit=100&offset=0', controller.signal);
+        encodeURIComponent(state.country ? 'global' : state.region) + '&limit=100&offset=0' + (state.country ? '&mode=diverse' : ''), controller.signal);
       if (version !== state.requestVersion || state.registryState !== 'ready') return;
       if (data.sourceFingerprint === state.sources.sourceFingerprint && Array.isArray(data.items)) {
         state.stories = data;
@@ -223,7 +260,7 @@
         }
       });
     } catch {
-      map.replaceChildren(el('p','Map artwork unavailable. Use the region and publisher controls below.','coverage-empty'));
+      map.replaceChildren(el('p','Map artwork unavailable. Choose a region or country above.','coverage-empty'));
     }
     renderMap();
   }
@@ -250,7 +287,7 @@
       state.coverage = coverage;
       state.sources = sources;
       state.registryState = 'ready';
-      render();
+      buildCountries();
       loadMap();
       updateStories();
     } catch {
