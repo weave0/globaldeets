@@ -134,7 +134,7 @@ test('homepage shows an explained publisher mix with original-source actions', a
   await expect(page.locator('#desk-audit-regions')).toHaveText('2');
   await expect(page.locator('#desk-audit-total')).toHaveText('3');
   await expect(page.locator('#desk-audit-share')).toHaveText('50%');
-  await expect(page.locator('#desk-selection-note')).toContainText('Selection policy could not be verified');
+  await expect(page.locator('#desk-selection-note')).toContainText('We couldn’t confirm how these stories were selected');
   await expect(page.getByRole('heading', { name: 'Inside this selection' })).toBeVisible();
   await expect(desk.getByText('Live Sources')).toHaveCount(0);
   const method = desk.getByText('How were these publishers selected?');
@@ -167,12 +167,12 @@ test('homepage latest-reporting failure is explicit and recoverable', async ({ p
   await expect(page.locator('#desk-updated')).toHaveText('Latest reporting unavailable');
   await expect(page.locator('#desk-audit-publishers')).toHaveText('—');
   await expect(page.locator('#desk-audit-total')).toHaveText('—');
-  await expect(page.locator('#desk-selection-note')).toContainText('Selection evidence is unavailable');
+  await expect(page.locator('#desk-selection-note')).toContainText('Selection details are unavailable');
   fail = false;
   await alert.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('#desk-latest .desk-story')).toHaveCount(3);
   await expect(page.locator('#desk-audit-publishers')).toHaveText('2');
-  await expect(page.locator('#desk-selection-note')).toContainText('Selection policy could not be verified');
+  await expect(page.locator('#desk-selection-note')).toContainText('We couldn’t confirm how these stories were selected');
 });
 
 test('homepage no longer carries portfolio, pitch, or roadmap modules', async ({ page }) => {
@@ -259,4 +259,32 @@ test('public pages and the deploy root contain no GFD portfolio artifacts', asyn
       expect(body, `${pagePath} must not contain ${pattern}`).not.toMatch(pattern);
     }
   }
+});
+
+test('World Desk keeps working headlines through failed and empty refreshes', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/index.html');
+  const refresh = page.locator('#desk-refresh');
+  const stories = page.locator('#desk-latest .desk-story');
+  await expect(refresh).toBeVisible();
+  await page.locator('#desk-compact').check();
+  let attempt = 0;
+  await page.route('**/api/news?*mode=diverse*', route => {
+    attempt++;
+    if (attempt === 1) return route.fulfill({ status: 503 });
+    if (attempt === 2) return route.fulfill(json({ items: [], total: 0 }));
+    return route.fulfill(json({ items: [feed.items[1]], total: 1 }));
+  });
+  for (const message of ['Couldn’t refresh', 'No new selection']) {
+    await refresh.click();
+    await expect(page.locator('#desk-updated')).toContainText(message);
+    await expect(stories).toHaveCount(3);
+    await expect(page.locator('#desk-compact')).toBeChecked();
+  }
+  await refresh.press('Enter');
+  await expect(stories).toHaveCount(1);
+  await expect(stories.first()).toContainText('NHK');
+  await expect(page.locator('#desk-audit-publishers')).toHaveText('1');
+  await expect(refresh).toBeFocused();
+  expect(attempt).toBe(3);
 });

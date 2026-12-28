@@ -97,7 +97,7 @@ async function verifyHomepageSelection(page) {
   requireCondition(shown.total === total, 'homepage available-report count is not from the response');
   requireCondition(shown.share === maxShare, 'homepage publisher-concentration figure is not from the response');
   requireCondition(
-    !shown.obsoleteClaim && shown.note.includes('rotation verified') &&
+    !shown.obsoleteClaim && shown.note.includes('rotates among publishers and regions') &&
       shown.note.includes('not event locations or impartiality'),
     'homepage reintroduced a false live-source claim or lost the coverage limitations'
   );
