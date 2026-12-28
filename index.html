@@ -185,16 +185,20 @@
       <section id="world-desk" class="desk" aria-labelledby="desk-title">
         <header class="desk-header">
           <div class="desk-masthead">
-            <h1 id="desk-title" tabindex="-1" class="desk-title">World Desk</h1>
+            <h1 id="desk-title" tabindex="-1" class="desk-title">World <span>Desk</span></h1>
             <nav class="desk-shortcuts" aria-label="World Desk shortcuts">
               <a href="#desk-regions-title">Regions</a>
               <a href="timeline.html">Timeline</a>
-              <a href="source-discovery.html">Publishers &amp; languages</a>
-              <a href="#coverage-explorer">Coverage map</a>
+              <a href="source-discovery.html" aria-label="Publishers &amp; languages">Publishers<span class="desk-wide"> &amp; languages</span></a>
+              <a href="#coverage-explorer" aria-label="Coverage map"><span class="desk-wide">Coverage </span>map</a>
             </nav>
           </div>
           <p class="desk-dateline">
             <time id="desk-date"></time>
+            <button type="button" id="desk-refresh" aria-controls="desk-latest" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.7 6M20 4v6h-6"/></svg>
+              Refresh
+            </button>
             <span id="desk-updated" class="desk-updated" aria-live="polite"
               >Loading latest reporting…</span
             >
@@ -210,7 +214,7 @@
                 Compact view
               </label>
               <p class="desk-note">
-                Recent reports across available publishers. Not ranked by importance.
+                Not ranked by importance.
                 <a href="news.html">See newest first</a> · <a href="news.html#my-desk">My World Desk</a>.
               </p>
             </div>

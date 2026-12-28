@@ -88,7 +88,7 @@ async function validatePage(browser, name, viewport) {
     assert(values.available === String(data.total), 'available feed count is not from the response');
     assert(values.maxShare === largest, 'top publisher share not derived from display');
     assert(values.actualCards === data.items.length, 'browser list and counted feed differ');
-    assert(values.note.includes('rotation verified') && values.note.includes('not event locations or impartiality'),
+    assert(values.note.includes('rotates among publishers and regions') && values.note.includes('not event locations or impartiality'),
       'publisher selection or geography transparency missing');
     assert(!values.hardCodedClaim && values.canvas === 'rgb(11, 17, 26)' && !values.overflow,
       'hard-coded live-source promise or dark editorial layout regression');

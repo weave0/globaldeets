@@ -292,7 +292,7 @@
       el('h4', {}, 'Beyond this selection'),
       el('p', { className: 'desk-caveat' }, missing.length
         ? 'These regions have no linked headlines in this selection. Explore publishers and languages in the directory.'
-        : 'All six feed regions appear here. Explore languages outside the configured feeds.'),
+        : 'All six regions appear here. Discover publishers in more languages.'),
       links
     );
     beyond.hidden = false;
@@ -310,7 +310,7 @@
     if (!data || !Array.isArray(items)) {
       renderRegionBreakdown(null, []);
       Object.values(metrics).forEach(node => { if (node) node.textContent = '—'; });
-      note.textContent = 'Selection evidence is unavailable. A source outage is not evidence that no reporting exists.';
+      note.textContent = 'Selection details are unavailable.';
       return;
     }
 
@@ -343,8 +343,8 @@
     const status = data.offlineCopyAt
       ? 'Offline saved copy: these figures may be outdated.'
       : verified
-        ? 'Publisher/region rotation verified for this feed snapshot.'
-        : 'Selection policy could not be verified for this response.';
+        ? 'This selection rotates among publishers and regions.'
+        : 'We couldn’t confirm how these stories were selected.';
     note.textContent = status + ' Figures count the ' + linked.length +
       ' headlines with valid original-publisher links among the ' + items.length +
       ' shown, not all world events. Feed regions describe source routing, not event locations or impartiality.';
@@ -355,13 +355,23 @@
   // ---------------------------------------------------------------------------
   async function renderLatest(list) {
     const status = document.getElementById('desk-updated');
+    if (list.hasAttribute('aria-busy')) return;
+    const refresh = document.getElementById('desk-refresh');
+    const keep = !!list.querySelector('.desk-story');
     const limit = Number(list.dataset.limit) || 8;
+    refresh?.setAttribute('aria-disabled', 'true');
     list.setAttribute('aria-busy', 'true');
-    renderSelectionAudit(null, null);
-    if (status) status.textContent = 'Loading latest reporting…';
+    if (!keep) renderSelectionAudit(null, null);
+    if (status) status.textContent = keep ? 'Updating headlines…' : 'Loading latest reporting…';
     try {
       const data = await fetchJson(`/api/news?region=global&limit=${limit}&offset=0&mode=diverse`);
       const items = Array.isArray(data?.items) ? data.items : [];
+      if (keep && (data?.offlineCopyAt || !items.some(item => safeUrl(item?.sourceUrl)))) {
+        if (status) status.textContent = data?.offlineCopyAt
+          ? 'Offline · Keeping the previous headlines. They may be out of date.'
+          : 'No new selection available. Keeping the previous headlines.';
+        return;
+      }
       if (!items.length) {
         list.replaceChildren(
           el(
@@ -378,6 +388,10 @@
       document.body.dataset.deskLatest = 'ready';
     } catch (error) {
       console.warn('GlobalDeets latest reporting unavailable:', error);
+      if (keep) {
+        if (status) status.textContent = 'Couldn’t refresh. Keeping the previous headlines. Try again.';
+        return;
+      }
       list.replaceChildren(
         el(
           'li',
@@ -393,6 +407,10 @@
       document.body.dataset.deskLatest = 'error';
     } finally {
       list.removeAttribute('aria-busy');
+      if (refresh) {
+        refresh.removeAttribute('aria-disabled');
+        refresh.hidden = !list.querySelector('.desk-story');
+      }
     }
   }
 
@@ -565,7 +583,13 @@
     });
     renderDateline();
     const latest = document.getElementById('desk-latest');
-    if (latest) renderLatest(latest);
+    if (latest) {
+      document.getElementById('desk-refresh')?.addEventListener('click', () => {
+        renderDateline();
+        renderLatest(latest);
+      });
+      renderLatest(latest);
+    }
     const timeline = document.getElementById('timeline-items');
     if (timeline) renderTimeline(timeline);
     const browse = document.getElementById('browse-regions');
