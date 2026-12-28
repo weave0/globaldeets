@@ -460,44 +460,62 @@
     container.setAttribute('aria-busy', 'true');
     try {
       const data = await fetchJson(`/api/news?region=${encodeURIComponent(selected)}&limit=100&offset=0`);
-      const items = (Array.isArray(data?.items) ? data.items : []).filter(item => item.published);
+      // Ingestion may use retrieval time for sorting when a publisher supplied no date.
+      const items = (Array.isArray(data?.items) ? data.items : []).filter(item =>
+        item?.feedDated === true && typeof item.published === 'string' && Number.isFinite(Date.parse(item.published))
+      );
       const undated = (data?.items?.length || 0) - items.length;
       items.sort((a, b) => new Date(b.published) - new Date(a.published));
 
-      const groups = new Map();
-      for (const item of items) {
-        const date = new Date(item.published);
-        if (Number.isNaN(date.getTime())) continue;
-        const key = dayKey(date);
-        if (!groups.has(key)) groups.set(key, { date, items: [] });
-        groups.get(key).items.push(item);
-      }
+      const fetched = new Date();
+      const input = document.getElementById('timeline-search');
+      function draw() {
+        const query = input.value.trim().toLowerCase();
+        const visible = items.filter(item => !query || [item.headline,item.source]
+          .some(value => String(value || '').toLowerCase().includes(query)));
+        const groups = new Map();
+        for (const item of visible) {
+          const date = new Date(item.published);
+          if (Number.isNaN(date.getTime())) continue;
+          const key = dayKey(date);
+          if (!groups.has(key)) groups.set(key, { date, items: [] });
+          groups.get(key).items.push(item);
+        }
 
-      if (!groups.size) {
-        container.replaceChildren(
-          el('p', { className: 'desk-state' }, 'Our current sources have no dated stories to place on the timeline right now.')
-        );
-      } else {
-        container.replaceChildren(
-          ...[...groups.entries()].map(([key, group]) =>
-            el(
-              'section',
-              { className: 'timeline-item', 'aria-labelledby': `day-${key}` },
-              el('h2', { className: 'timeline-day', id: `day-${key}` }, dayLabel(group.date)),
+        if (!groups.size) {
+          container.replaceChildren(
+            el('p', { className: 'desk-state' }, query ? 'No loaded reports match. Clear your search to see all dated stories.' : 'No reports with publisher dates in this sample.')
+          );
+        } else {
+          container.replaceChildren(
+            ...[...groups.entries()].map(([key, group]) =>
               el(
-                'ol',
-                { className: 'desk-stories' },
-                ...group.items.map(item => storyItem(item, { timeStyle: 'clock' }))
+                'section',
+                { className: 'timeline-item', 'aria-labelledby': `day-${key}` },
+                el('h2', { className: 'timeline-day', id: `day-${key}` }, dayLabel(group.date)),
+                el(
+                  'ol',
+                  { className: 'desk-stories' },
+                  ...group.items.map(item => storyItem(item, { timeStyle: 'clock' }))
+                )
               )
             )
-          )
-        );
+          );
+        }
+        if (status) {
+          const notes = [REGION_LABELS[selected], visible.length + ' of ' + items.length + ' dated reports shown',
+            freshnessText(data, fetched)];
+          if (undated > 0) notes.push(`${undated} undated ${undated === 1 ? 'story' : 'stories'} left off`);
+          status.textContent = notes.join(' · ');
+        }
       }
-      if (status) {
-        const notes = [freshnessText(data, new Date())];
-        if (undated > 0) notes.push(`${undated} undated ${undated === 1 ? 'story' : 'stories'} left off`);
-        status.textContent = notes.join(' · ');
-      }
+      input.oninput = draw;
+      document.getElementById('timeline-clear').onclick = () => {
+        input.value = '';
+        draw();
+        input.focus();
+      };
+      draw();
       document.body.dataset.timeline = 'ready';
     } catch (error) {
       console.warn('GlobalDeets timeline unavailable:', error);
@@ -530,8 +548,9 @@
     for (const card of container.querySelectorAll('[data-region]')) {
       const stats = regionStats.get(card.dataset.region);
       const count = card.querySelector('.browse-region-count');
-      if (count && Number.isFinite(stats?.sourceCount)) {
-        count.textContent = `${stats.sourceCount} source endpoint${stats.sourceCount === 1 ? '' : 's'} route here`;
+      const total = card.dataset.region === 'global' ? coverage.value?.totalSources : stats?.sourceCount;
+      if (count && Number.isFinite(total)) {
+        count.textContent = total + (total === 1 ? ' source' : ' sources');
       }
     }
 
@@ -545,14 +564,18 @@
     const entries = (Array.isArray(sources.value?.sources) ? sources.value.sources : [])
       .filter(source => source?.name)
       .sort((a, b) => a.name.localeCompare(b.name));
+    const displayName = (type,code) => {
+      try { return new Intl.DisplayNames(['en'],{type}).of(code) || code; }
+      catch { return code; }
+    };
     sourceList.replaceChildren(
       ...entries.map(source => {
         const evidenceUrl = safeUrl(Array.isArray(source.evidenceUrls) ? source.evidenceUrls[0] : null);
         const languages = Array.isArray(source.sourceLanguages) ? source.sourceLanguages : [];
         const facts = [
           source.organizationName && source.organizationName !== source.name ? source.organizationName : null,
-          source.primaryCountry ? `Publisher based in ${source.primaryCountry}` : null,
-          languages.length ? `Language: ${languages.map(lang => String(lang).toUpperCase()).join(', ')}` : null,
+          source.primaryCountry ? `Publisher based in ${displayName('region',source.primaryCountry)}` : null,
+          languages.length ? `Language: ${languages.map(lang => displayName('language',lang)).join(', ')}` : null,
           source.sourceClass ? humanize(source.sourceClass) : null,
         ].filter(Boolean);
         return el(
@@ -571,6 +594,30 @@
         );
       })
     );
+    const input = document.getElementById('publisher-search');
+    const count = document.getElementById('publisher-results');
+    const cards = Array.from(sourceList.children);
+    function filterPublishers() {
+      const query = input.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card,i) => {
+        const source = entries[i];
+        const searchable = [card.querySelector('.browse-source-name').textContent,
+          card.querySelector('.browse-source-facts')?.textContent,source.primaryCountry,
+          ...(source.sourceLanguages || [])].join(' ').toLowerCase();
+        card.hidden = !searchable.includes(query);
+        if (!card.hidden) shown++;
+      });
+      count.textContent = shown ? shown + ' of ' + cards.length + ' publishers' : 'No matching publishers';
+    }
+    input.oninput = filterPublishers;
+    document.getElementById('publisher-clear').onclick = () => {
+      input.value = '';
+      filterPublishers();
+      input.focus();
+    };
+    document.getElementById('publisher-filters').hidden = false;
+    filterPublishers();
     document.body.dataset.browse = 'ready';
   }
 
@@ -591,7 +638,14 @@
       renderLatest(latest);
     }
     const timeline = document.getElementById('timeline-items');
-    if (timeline) renderTimeline(timeline);
+    if (timeline) {
+      const region = document.getElementById('timeline-region');
+      const selected = new URLSearchParams(location.search).get('region');
+      for (const key of REGIONS) region.append(el('option',{value:key},REGION_LABELS[key]));
+      region.value = REGIONS.includes(selected) ? selected : 'global';
+      document.getElementById('timeline-filters').hidden = false;
+      renderTimeline(timeline);
+    }
     const browse = document.getElementById('browse-regions');
     if (browse) renderBrowse(browse);
   }

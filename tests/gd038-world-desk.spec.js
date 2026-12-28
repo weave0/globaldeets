@@ -19,6 +19,7 @@ const feed = {
       summary: null,
       sourceUrl: 'https://example.com/port',
       region: 'europe',
+      feedDated: true,
       published: new Date(now - 20 * 60_000).toISOString(),
       displayMode: 'headline-link',
     },
@@ -29,6 +30,7 @@ const feed = {
       headline: 'Translated regional transport update',
       sourceUrl: 'https://example.com/nhk',
       region: 'asia',
+      feedDated: true,
       published: new Date(now - 3 * 3_600_000).toISOString(),
       translated: true,
       originalLang: 'ja',
@@ -41,6 +43,7 @@ const feed = {
       headline: 'Yesterday story',
       sourceUrl: 'javascript:alert(1)',
       region: 'africa',
+      feedDated: true,
       published: new Date(now - 30 * 3_600_000).toISOString(),
       displayMode: 'headline-link',
     },
@@ -195,11 +198,11 @@ test('browse page offers regions and publishers, not sibling projects', async ({
   await expect(page.locator('h1')).toHaveCount(1);
   const europe = page.locator('.browse-region[data-region="europe"]');
   await expect(europe).toHaveAttribute('href', 'news.html?region=europe');
-  await expect(europe).toContainText('4 source endpoints route here');
+  await expect(europe).toContainText('4 sources');
 
   const nhk = page.locator('.browse-source').filter({ hasText: 'NHK' });
-  await expect(nhk).toContainText('Publisher based in JP');
-  await expect(nhk).toContainText('Language: JA');
+  await expect(nhk).toContainText('Publisher based in Japan');
+  await expect(nhk).toContainText('Language: Japanese');
   await expect(nhk.getByRole('link', { name: /Publisher documentation for NHK/ })).toHaveAttribute(
     'href',
     'https://www.nhk.or.jp/corporateinfo/'
@@ -287,4 +290,41 @@ test('World Desk keeps working headlines through failed and empty refreshes', as
   await expect(page.locator('#desk-audit-publishers')).toHaveText('1');
   await expect(refresh).toBeFocused();
   expect(attempt).toBe(3);
+});
+
+test('Browse finds publishers by language or country and clears empty results',async({page})=>{
+  await page.setViewportSize({width:360,height:640});
+  await mockApi(page);
+  await page.goto('/categories.html');
+  const input=page.locator('#publisher-search');
+  for(const query of ['Japan','Japanese','NHK']){
+    await input.fill(query);
+    await expect(page.locator('.browse-source:visible')).toHaveCount(1);
+    await expect(page.locator('.browse-source:visible')).toContainText('NHK');
+  }
+  await input.fill('zzz');
+  await expect(page.locator('#publisher-results')).toHaveText('No matching publishers');
+  await page.locator('#publisher-clear').click();
+  await expect(page.locator('.browse-source:visible')).toHaveCount(2);
+  await expect(page.locator('.language-window nav a')).toHaveCount(6);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+test('Timeline omits ingestion dates, filters groups and submits the chosen region',async({page})=>{
+  await page.setViewportSize({width:360,height:640});
+  await page.route('**/api/news?**', route=>route.fulfill(json({total:5,items:[
+    ...feed.items,{...feed.items[0],headline:'Retrieval fallback',feedDated:undefined},
+    {...feed.items[0],headline:'Invalid date',published:'unknown'}
+  ]})));
+  await page.goto('/timeline.html?region=europe');
+  await expect(page.locator('#timeline-region')).toHaveValue('europe');
+  await expect(page.locator('#timeline-status')).toContainText('2 undated stories left off');
+  await expect(page.locator('#timeline-items')).not.toContainText('Retrieval fallback');
+  await page.locator('#timeline-search').fill('NHK');
+  await expect(page.locator('.timeline-item .desk-story')).toHaveCount(1);
+  await page.locator('#timeline-clear').click();
+  await expect(page.locator('.timeline-item .desk-story')).toHaveCount(3);
+  await page.locator('#timeline-region').selectOption('asia');
+  await page.getByRole('button',{name:'Show region'}).click();
+  await expect(page).toHaveURL(/region=asia/);
+  await expect(page.locator('#timeline-status')).toContainText('Asia');
 });

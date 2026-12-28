@@ -87,12 +87,18 @@
     </header>
 
     <main id="main-content" class="desk-page">
-      <h1 class="desk-title">Reporting timeline</h1>
+      <h1 class="desk-title">Reporting <span>timeline</span></h1>
       <p class="desk-page-intro">
-        Recent stories from our current sources, grouped by the day each publisher released them.
-        Times are publication times as reported by the publisher, shown in your local time zone.
-        This is the order stories were published, not a timeline of the events themselves.
+        Publication times are shown in your local time zone. This is the order stories were published, not a timeline of the events themselves.
       </p>
+      <div class="desk-filters" id="timeline-filters" hidden>
+        <form action="timeline.html" method="get">
+          <label>Region<select id="timeline-region" name="region"></select></label>
+          <button type="submit">Show region</button>
+        </form>
+        <label>Filter loaded reports<input type="search" id="timeline-search" placeholder="Headline or publisher" aria-controls="timeline-items" /></label>
+        <button type="button" id="timeline-clear">Clear</button>
+      </div>
       <p id="timeline-status" class="desk-note" aria-live="polite">Loading recent reporting…</p>
       <div class="timeline-container" role="region" aria-label="Reporting by publication day">
         <div id="timeline-items">
