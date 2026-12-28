@@ -4,7 +4,7 @@ import { SOURCE_PROVENANCE, validateSourceProvenance } from './news-source-prove
 import { SOURCE_ADMISSIONS, SOURCE_RESEARCH_CANDIDATES, ADMISSION_FINGERPRINT, validateSourceAdmissions } from './news-source-admission.js';
 
 export const DISCOVERY_VERSION = 'gd056-discovery-v1';
-export const DISCOVERY_REVIEW_DATE = '2026-12-19';
+export const DISCOVERY_REVIEW_DATE = '2026-12-27';
 const REGIONS = new Set(['global', 'africa', 'americas', 'asia', 'europe', 'middle-east', 'pacific']);
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANGUAGE = /^[a-z]{2,3}$/;
@@ -144,6 +144,102 @@ export const RESEARCH_DISCOVERY = Object.freeze([
   }
 ]);
 export const DIRECT_DISCOVERY = Object.freeze([
+  {
+    "id": "bukedde",
+    "name": "Bukedde",
+    "region": "africa",
+    "focus": "Uganda",
+    "languages": [
+      "lg"
+    ],
+    "url": "https://www.bukedde.co.ug/",
+    "note": "Luganda news and reporting from Uganda.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.bukedde.co.ug/"
+    ],
+    "reviewedAt": "2026-12-27"
+  },
+  {
+    "id": "knr-kalaallisut",
+    "name": "Kalaallit Nunaata Radioa",
+    "region": "americas",
+    "focus": "Greenland",
+    "languages": [
+      "kl"
+    ],
+    "url": "https://knr.gl/kl",
+    "note": "Greenlandic reporting, radio and television from KNR.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://knr.gl/kl"
+    ],
+    "reviewedAt": "2026-12-27"
+  },
+  {
+    "id": "loksatta",
+    "name": "Loksatta",
+    "region": "asia",
+    "focus": "Maharashtra / India",
+    "languages": [
+      "mr"
+    ],
+    "url": "https://www.loksatta.com/",
+    "note": "Marathi reporting from Maharashtra and across India.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.loksatta.com/"
+    ],
+    "reviewedAt": "2026-12-27"
+  },
+  {
+    "id": "berria",
+    "name": "Berria",
+    "region": "europe",
+    "focus": "Basque Country",
+    "languages": [
+      "eu"
+    ],
+    "url": "https://www.berria.eus/",
+    "note": "Basque-language news and culture from Euskal Herria.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.berria.eus/"
+    ],
+    "reviewedAt": "2026-12-27"
+  },
+  {
+    "id": "yle-sapmi",
+    "name": "Yle Sápmi",
+    "region": "europe",
+    "focus": "Sápmi / Finland",
+    "languages": [
+      "se"
+    ],
+    "url": "https://yle.fi/sapmi",
+    "note": "Includes Northern Sámi reporting alongside other Sámi languages.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://yle.fi/sapmi"
+    ],
+    "reviewedAt": "2026-12-27"
+  },
+  {
+    "id": "sbs-samoan",
+    "name": "SBS Samoan",
+    "region": "pacific",
+    "focus": "Australia / Samoan communities",
+    "languages": [
+      "sm"
+    ],
+    "url": "https://www.sbs.com.au/language/samoan/sm",
+    "note": "Samoan-language reporting and audio for communities in Australia and the Pacific.",
+    "relatedSourceId": null,
+    "evidenceUrls": [
+      "https://www.sbs.com.au/language/samoan/sm"
+    ],
+    "reviewedAt": "2026-12-27"
+  },
   {
     "id": "kbc-swahili",
     "name": "KBC Swahili",
