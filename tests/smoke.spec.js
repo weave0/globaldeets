@@ -268,7 +268,7 @@ test('selection figures come from the rendered news response, not the coverage r
   await expect(page.locator('#desk-audit-publishers')).toHaveText('3');
   await expect(page.locator('#desk-audit-regions')).toHaveText('3');
   await expect(page.locator('#desk-audit-share')).toHaveText('33%');
-  await expect(page.locator('#desk-selection-note')).toContainText('policy could not be verified');
+  await expect(page.locator('#desk-selection-note')).toContainText('We couldn’t confirm how these stories were selected');
 });
 
 test('homepage loads the primary GlobalDeets surface', async ({ page }) => {
