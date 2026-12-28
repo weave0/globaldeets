@@ -52,6 +52,31 @@
     a.rel = 'noopener noreferrer';
     return a;
   }
+  // Direct editorial destinations, independent of feed URLs and their availability.
+  const publisherSites = new Map(Object.entries({
+    'bbc-world': 'https://www.bbc.com/news/world',
+    ap: 'https://apnews.com/',
+    guardian: 'https://www.theguardian.com/world',
+    'al-jazeera': 'https://www.aljazeera.com/',
+    'anadolu-agency': 'https://www.aa.com.tr/en',
+    dw: 'https://www.dw.com/en/',
+    'france-24': 'https://www.france24.com/en/',
+    'kyiv-independent': 'https://kyivindependent.com/',
+    ukrinform: 'https://www.ukrinform.net/',
+    nhk: 'https://news.web.nhk/',
+    yonhap: 'https://en.yna.co.kr/',
+    'the-hindu': 'https://www.thehindu.com/',
+    cna: 'https://www.channelnewsasia.com/',
+    dawn: 'https://www.dawn.com/',
+    npr: 'https://www.npr.org/',
+    mercopress: 'https://en.mercopress.com/',
+    'minnesota-reformer': 'https://minnesotareformer.com/',
+    calmatters: 'https://calmatters.org/',
+    'abc-australia': 'https://www.abc.net.au/news/',
+    'premium-times': 'https://www.premiumtimesng.com/',
+    'the-east-african': 'https://www.theeastafrican.co.ke/',
+  }));
+
   function renderSelection(region, country) {
     if (state.registryState !== 'ready') return;
     state.region = regions.includes(region) ? region : 'global';
@@ -113,6 +138,8 @@
       card.append(el('p','Publisher country: ' + (source.primaryCountry ? countryName(source.primaryCountry) : 'Unknown') + ' · Language: ' + language + ' · Scope: ' + (source.geographicScope || 'unknown')));
       const reviewDate = source.reviewedAt || state.sources.reviewedAt;
       card.append(el('p', 'Publisher provenance reviewed: ' + (reviewDate || 'date unavailable'), 'coverage-review-date'));
+      const site = publisherSites.get(source.sourceId);
+      if (site) card.append(link('Visit ' + source.name + ' ↗', site, 'coverage-visit'));
       const href = source.evidenceUrls?.map(safeHref).find(Boolean);
       if (href) card.append(link('Source provenance ↗',href,'coverage-evidence-link'));
       list.append(card);
