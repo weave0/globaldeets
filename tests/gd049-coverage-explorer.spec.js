@@ -48,9 +48,10 @@ test('country selection means publisher origin and maintains provenance links',a
   await expect(page.locator('#coverage-sources .coverage-source')).toHaveCount(1);
   await expect(page.locator('#coverage-sources')).toContainText('Publisher country: Nigeria');
   await expect(page.locator('#coverage-summary')).toContainText('does not locate news events');
-  await expect(page.locator('#coverage-sources a')).toHaveAttribute('href','https://example.org/ng');
+  await expect(page.locator('#coverage-sources .coverage-evidence-link')).toHaveAttribute('href','https://example.org/ng');
   await expect(page.locator('#coverage-sources')).toContainText('Publisher provenance reviewed: 2026-10-01');
   await expect(page.locator('#coverage-map svg')).toHaveAttribute('role','group');
+  await expect(page.locator('#coverage-sources .coverage-visit')).toHaveAttribute('href','https://www.premiumtimesng.com/');
 });
 test('empty reports and registry failure remain explicit',async({page})=>{
   await setup(page,{empty:true});await page.goto('/index.html');
@@ -110,4 +111,48 @@ test('rapid region changes cannot let a previous feed response overwrite current
   await page.waitForTimeout(350);
   await expect(page.locator('#coverage-selection')).toContainText('Europe');
   await expect(page.locator('#coverage-reports')).not.toContainText('Delayed Africa report');
+});
+
+test('publisher destinations stay available independently of headline delivery',async({page})=>{
+  await setup(page,{empty:true});
+  await page.goto('/index.html');
+  await expect(page.locator('#coverage-reports')).toContainText('No reports from the selected');
+  const site = page.getByRole('link',{name:'Visit The East African ↗'});
+  await expect(site).toHaveAttribute('href','https://www.theeastafrican.co.ke/');
+  await expect(site).toHaveAttribute('rel','noopener noreferrer');
+  await expect(page.locator('#coverage-sources .coverage-visit')).toHaveCount(3);
+});
+
+test('map, region, country picker and reset remain synchronized', async ({page}) => {
+  await page.setViewportSize({width:360,height:640});
+  await setup(page);
+  await page.goto('/index.html#coverage-explorer');
+  const picker = page.locator('#coverage-country');
+  const nigeria = page.locator('#coverage-map #ng');
+  await expect(picker).toBeEnabled();
+  await page.locator('[data-coverage-region="africa"]').click();
+  await expect(page.locator('#coverage-map #gb')).toHaveClass(/is-muted/);
+  await expect(nigeria).not.toHaveClass(/is-muted/);
+  await picker.selectOption('NG');
+  await expect(nigeria).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#coverage-reports')).toContainText('Nigeria reporting');
+  await expect(page.locator('#coverage-sources .coverage-source')).toHaveCount(1);
+  await expect(page.locator('#coverage-gaps')).toBeHidden();
+  await page.locator('#coverage-map #gb').press('Enter');
+  await expect(picker).toHaveValue('GB');
+  await expect(page.locator('#coverage-reports')).toContainText('Global story');
+  await page.locator('#coverage-reset').click();
+  await expect(picker).toHaveValue('');
+  await expect(page.locator('#coverage-map .is-muted')).toHaveCount(0);
+  await expect(page.locator('#coverage-sources .coverage-source')).toHaveCount(3);
+  expect(await page.locator('#coverage-explorer').evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);
+});
+test('country selection still works without map artwork',async({page})=>{
+  await setup(page);
+  await page.route('**/assets/world-coverage.svg',route=>route.fulfill({status:503}));
+  await page.goto('/index.html');
+  await expect(page.locator('#coverage-map')).toContainText('Map artwork unavailable');
+  await page.locator('#coverage-country').selectOption('KE');
+  await expect(page.locator('#coverage-sources .coverage-visit')).toHaveAttribute('href','https://www.theeastafrican.co.ke/');
+  await expect(page.locator('#coverage-reports')).toContainText('No reports from the selected');
 });

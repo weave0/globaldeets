@@ -316,9 +316,9 @@
 
       <!-- GD-049: publisher-origin map and feed-routing explorer; not event geography -->
       <section tabindex="-1" id="coverage-explorer" class="coverage-explorer" aria-labelledby="coverage-title">
-        <p class="coverage-eyebrow">Geographic intelligence · Source coverage</p>
+        <p class="coverage-eyebrow">Publisher map</p>
         <h2 id="coverage-title">Explore the reporting landscape</h2>
-        <p class="coverage-intro">See where monitored publishers originate, which regional feeds they belong to, and where our source portfolio has gaps. The map <strong>does not show where news events happened.</strong></p>
+        <p class="coverage-intro">Choose a region or a publisher’s home country. The map <strong>does not show where news events happened.</strong></p>
         <div class="coverage-controls" aria-label="Publisher feed region" role="group">
           <button type="button" data-coverage-region="global" aria-pressed="true">All publishers</button>
           <button type="button" data-coverage-region="africa" aria-pressed="false">Africa</button>
@@ -328,24 +328,29 @@
           <button type="button" data-coverage-region="middle-east" aria-pressed="false">Middle East</button>
           <button type="button" data-coverage-region="pacific" aria-pressed="false">Pacific</button>
         </div>
+        <div class="coverage-country-row">
+          <label for="coverage-country">Publisher country</label>
+          <select id="coverage-country" disabled><option value="">Choose a country</option></select>
+          <button type="button" id="coverage-reset" class="coverage-reset">Show all publishers</button>
+        </div>
         <div class="coverage-main">
           <div class="coverage-map-panel">
             <div id="coverage-map" class="coverage-map" aria-label="Map of monitored publisher-origin countries">
               <p>Loading the world coverage map…</p>
             </div>
-            <p class="coverage-legend"><span class="coverage-swatch"></span>Monitored publisher origin <span class="coverage-swatch off"></span>No publisher origin in registry · Not an event map</p>
+            <p class="coverage-legend"><span class="coverage-swatch"></span>In selection <span class="coverage-swatch muted"></span>Other publishers <span class="coverage-swatch off"></span>No publisher listed</p>
             <div class="coverage-metrics" id="coverage-metrics" aria-label="Current source inventory"></div>
             <p id="coverage-summary" class="coverage-caveat">Feed regions group publisher inputs, not event locations.</p>
             <div id="coverage-gaps" class="coverage-gaps"></div>
           </div>
           <div class="coverage-inspector">
-            <h3 id="coverage-selection">All publishers — publisher feeds</h3>
-            <p id="coverage-status" role="status" aria-live="polite">Checking governed source records…</p>
-            <button type="button" id="coverage-reset" class="coverage-reset">Show all publishers</button>
-            <div id="coverage-sources" class="coverage-sources" aria-label="Publisher provenance"></div>
-            <h3>Observed recent reports</h3>
+            <h3 id="coverage-selection">All publishers</h3>
+            <p id="coverage-status" role="status" aria-live="polite">Loading publishers…</p>
+            <h3>Recent reports</h3>
             <div id="coverage-reports" aria-label="Reporting from selected publishers"></div>
             <a id="coverage-feed-link" href="news.html">Open full news feed →</a>
+            <h3 class="coverage-directory-title">Visit the publishers</h3>
+            <div id="coverage-sources" class="coverage-sources" aria-label="Publisher provenance"></div>
           </div>
         </div>
         <div class="coverage-footer">
