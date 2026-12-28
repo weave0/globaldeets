@@ -294,5 +294,13 @@
       showRegistryUnavailable();
     }
   }
+  // Keep the fixed shortcut clear of the interactive map and publisher links.
+  const shortcut = document.getElementById('scrollToTop');
+  if (shortcut && 'IntersectionObserver' in window) {
+    const visibility = new window.IntersectionObserver(entries => {
+      shortcut.classList.toggle('over-coverage', entries[entries.length - 1].isIntersecting);
+    });
+    visibility.observe(root);
+  }
   boot();
 })();
