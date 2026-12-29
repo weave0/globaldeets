@@ -293,3 +293,24 @@ test('coverage collection fails explicitly when a required API is unavailable', 
     /returned HTTP 503/
   );
 });
+
+test('coverage audit separates functioning, fresh, and represented publishers by routing region', () => {
+  const fixture = minimalResponses();
+  fixture.core.health.body.freshnessWindowHours = 72;
+  fixture.core.health.body.freshSources = 1;
+  Object.assign(fixture.core.health.body.sourceHealth[0], {
+    freshnessState: 'fresh', publisherDatedStoryCount: 2, futureDatedStoryCount: 0,
+    newestPublisherDatedAt: '2026-10-10T10:00:00.000Z',
+  });
+  fixture.core.health.body.sourceHealth[1].freshnessState = 'unavailable';
+  const report = buildCoverageReport({
+    capturedAt: '2026-10-10T18:30:00.000Z', baseUrl: 'https://globaldeets.com', ...fixture,
+  });
+  assert.equal(report.health.freshSources, 1);
+  assert.deepEqual(report.health.byRoutingRegion, [
+    { region: 'americas', configured: 1, healthy: 0, fresh: 0, unknownFreshness: 0 },
+    { region: 'global', configured: 1, healthy: 1, fresh: 1, unknownFreshness: 0 },
+  ]);
+  assert.equal(report.sampledFeedViews.views[0].distinctIdentifiedPublishers, 2);
+  assert.equal(report.sources.find(source => source.sourceId === 'alpha').publisherDatedStoryCount, 2);
+});

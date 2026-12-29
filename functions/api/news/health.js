@@ -5,8 +5,8 @@ import {
   SOURCE_FINGERPRINT,
   SOURCE_HEALTH_KEY,
   SOURCE_HEALTH_TTL_SECONDS,
-  SOURCE_TIMEOUT_MS,
-  slugifySourceName,
+  FRESHNESS_WINDOW_HOURS,
+  fetchAllSources,
 } from '../news.js';
 
 const ALLOWED_ORIGINS = new Set([
@@ -64,7 +64,7 @@ export async function onRequestGet({ env, request }) {
 
   // Self-initialize from the same canonical source list as /api/news. Source changes alter
   // both the key and fingerprint, so stale observations cannot satisfy the deployed contract.
-  const sourceHealth = await Promise.all(SOURCES.map(probeSource));
+  const { sourceHealth } = await fetchAllSources();
   const generatedAt = new Date().toISOString();
 
   await writeSnapshot(env, generatedAt, sourceHealth);
@@ -96,6 +96,11 @@ async function writeSnapshot(env, generatedAt, sourceHealth) {
 }
 
 function jsonResponse(generatedAt, sourceHealth, headers) {
+  const now = Date.now();
+  const observations = sourceHealth.map(source => ({
+    ...source,
+    freshnessState: classifyFreshness(source, now),
+  }));
   return new Response(
     JSON.stringify({
       generatedAt: generatedAt || null,
@@ -103,64 +108,19 @@ function jsonResponse(generatedAt, sourceHealth, headers) {
       cacheAgeSeconds: getCacheAgeSeconds(generatedAt),
       healthySources: sourceHealth.filter(source => !source.lastError).length,
       totalSources: sourceHealth.length,
-      sourceHealth,
+      freshnessWindowHours: FRESHNESS_WINDOW_HOURS,
+      freshSources: observations.filter(source => source.freshnessState === 'fresh').length,
+      sourceHealth: observations,
     }),
     { headers }
   );
 }
 
-async function probeSource(source) {
-  const startedAt = new Date().toISOString();
-  const startedMs = Date.now();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), SOURCE_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(source.url, {
-      signal: controller.signal,
-      headers: { 'User-Agent': 'GlobalDeets/1.0 Health Probe (+https://globaldeets.com)' },
-    });
-
-    return makeHealth(source, {
-      startedAt,
-      succeededAt: response.ok ? new Date().toISOString() : null,
-      status: response.status,
-      error: response.ok ? null : `HTTP ${response.status}`,
-      latencyMs: Date.now() - startedMs,
-    });
-  } catch (error) {
-    const reason =
-      error?.name === 'AbortError'
-        ? `Timed out after ${SOURCE_TIMEOUT_MS}ms`
-        : error?.message || 'Source fetch failed';
-
-    return makeHealth(source, {
-      startedAt,
-      succeededAt: null,
-      status: null,
-      error: reason,
-      latencyMs: Date.now() - startedMs,
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function makeHealth(source, observation) {
-  return {
-    sourceId: slugifySourceName(source.name),
-    name: source.name,
-    url: source.url,
-    region: source.region,
-    lang: source.lang,
-    lastFetchStartedAt: observation.startedAt,
-    lastFetchSucceededAt: observation.succeededAt,
-    lastStatus: observation.status,
-    lastError: observation.error,
-    storyCount: null,
-    averageLatencyMs: observation.latencyMs,
-    consecutiveFailures: observation.error ? 1 : 0,
-  };
+function classifyFreshness(source, now) {
+  if (source.lastError) return 'unavailable';
+  const newest = Date.parse(source.newestPublisherDatedAt);
+  if (!Number.isFinite(newest) || newest > now) return 'unknown';
+  return now - newest <= FRESHNESS_WINDOW_HOURS * 3600000 ? 'fresh' : 'stale';
 }
 
 function getCacheAgeSeconds(generatedAt) {

@@ -152,7 +152,7 @@ export const DISPLAY_POLICY_VERSION = 'gd057-admission-v2';
 export const NEWS_SELECTION_POLICY_VERSION = 'gd040-publisher-region-rotation-v1';
 export const DIVERSE_FRESHNESS_HOURS = 36;
 export const CACHE_KEY_PREFIX = `news_feed_v3_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
-export const SOURCE_HEALTH_KEY = `news_source_health_v2_${SOURCE_FINGERPRINT}`;
+export const SOURCE_HEALTH_KEY = `news_source_health_v3_${SOURCE_FINGERPRINT}`;
 const CACHE_TTL_SECONDS = 900; // 15 minutes
 export const SOURCE_HEALTH_TTL_SECONDS = 86_400; // retain latest observation for 24 hours
 export const SOURCE_TIMEOUT_MS = 5000;
@@ -603,7 +603,10 @@ async function fetchAndParseRSS(source) {
     }
 
     const text = await res.text();
-    const items = parseRSS(text, name, region, lang);
+    const isHtml = /(?:text\/html|application\/xhtml\+xml)/i.test(res.headers.get('content-type') || '');
+    // A successful HTTP response is not evidence of an RSS feed. Reject HTML
+    // error/login pages even if they happen to contain item-shaped markup.
+    const items = isHtml ? [] : parseRSS(text, name, region, lang);
     const error = items.length === 0 ? 'No stories parsed from source response.' : null;
 
     return {
@@ -614,6 +617,7 @@ async function fetchAndParseRSS(source) {
         status: res.status,
         error,
         storyCount: items.length,
+        ...observePublisherDates(items, Date.now()),
         latencyMs: Date.now() - startedMs,
       }),
     };
@@ -638,6 +642,19 @@ async function fetchAndParseRSS(source) {
   }
 }
 
+// Freshness uses publisher-supplied timestamps, never retrieval-time fallback.
+export const FRESHNESS_WINDOW_HOURS = 72;
+function observePublisherDates(items, nowMs) {
+  const timestamps = items.filter(item => item.feedDated === true)
+    .map(item => Date.parse(item.published)).filter(Number.isFinite);
+  const valid = timestamps.filter(time => time <= nowMs);
+  return {
+    publisherDatedStoryCount: timestamps.length,
+    futureDatedStoryCount: timestamps.length - valid.length,
+    newestPublisherDatedAt: valid.length ? new Date(Math.max(...valid)).toISOString() : null,
+  };
+}
+
 function makeSourceHealth(source, observation) {
   return {
     sourceId: slugifySourceName(source.name),
@@ -650,6 +667,9 @@ function makeSourceHealth(source, observation) {
     lastStatus: observation.status,
     lastError: observation.error || null,
     storyCount: observation.storyCount,
+    publisherDatedStoryCount: observation.publisherDatedStoryCount ?? 0,
+    futureDatedStoryCount: observation.futureDatedStoryCount ?? 0,
+    newestPublisherDatedAt: observation.newestPublisherDatedAt ?? null,
     averageLatencyMs: observation.latencyMs,
     consecutiveFailures: observation.error ? 1 : 0,
   };
