@@ -151,13 +151,16 @@ export const SOURCE_FINGERPRINT = getSourceFingerprint();
 export const DISPLAY_POLICY_VERSION = 'gd057-admission-v2';
 export const NEWS_SELECTION_POLICY_VERSION = 'gd040-publisher-region-rotation-v1';
 export const DIVERSE_FRESHNESS_HOURS = 36;
-export const CACHE_KEY_PREFIX = `news_feed_v3_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
+export const CACHE_KEY_PREFIX = `news_feed_v4_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
 export const SOURCE_HEALTH_KEY = `news_source_health_v3_${SOURCE_FINGERPRINT}`;
 const CACHE_TTL_SECONDS = 900; // 15 minutes
 export const SOURCE_HEALTH_TTL_SECONDS = 86_400; // retain latest observation for 24 hours
 export const SOURCE_TIMEOUT_MS = 5000;
 // Frozen at module initialization so caller mutation cannot expand expensive work.
 export const MAX_SOURCE_FANOUT = SOURCES.length;
+// Independent per-feed retention: one busy region cannot evict another.
+export const MAX_ITEMS_PER_SOURCE = 20;
+export const MAX_ACQUIRED_ITEMS = MAX_SOURCE_FANOUT * MAX_ITEMS_PER_SOURCE;
 export const MAX_TRANSLATION_ITEMS = 8;
 export const MAX_TRANSLATION_AI_CALLS = 16;
 const inFlightRegenerations = new Map();
@@ -563,6 +566,9 @@ export async function fetchAllSources(sources = SOURCES) {
   const items = results.flatMap(result => result.items);
   const sourceHealth = results.map(result => result.health);
 
+  // Each parser already enforces MAX_ITEMS_PER_SOURCE and fan-out is bounded.
+  // Keep the complete deduplicated sample; a second global recency cap would
+  // erase quieter publishers before rights governance and regional filtering.
   const seen = new Set();
   const normalizedItems = items
     .sort((a, b) => new Date(b.published) - new Date(a.published))
@@ -570,8 +576,7 @@ export async function fetchAllSources(sources = SOURCES) {
       if (seen.has(item.id)) return false;
       seen.add(item.id);
       return true;
-    })
-    .slice(0, 300);
+    });
 
   return { items: normalizedItems, sourceHealth };
 }
@@ -725,7 +730,7 @@ function parseRSS(xml, sourceName, region, lang = 'en') {
     });
   }
 
-  return items.slice(0, 20);
+  return items.slice(0, MAX_ITEMS_PER_SOURCE);
 }
 
 function extractTag(xml, tag) {

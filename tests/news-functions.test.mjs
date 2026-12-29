@@ -663,3 +663,58 @@ test('health cold start parses feeds and distinguishes HTTP success from usable 
   assert.deepEqual(cached.sourceHealth, json.sourceHealth);
   assert.equal(requests, SOURCES.length, 'cached health must not fetch again');
 });
+
+test('bounded publisher samples survive global acquisition, governance and regional pagination', async t => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  const { MAX_ACQUIRED_ITEMS, MAX_ITEMS_PER_SOURCE, MAX_SOURCE_FANOUT } = newsModule;
+  const indices = new Map(SOURCES.map((source, index) => [source.url, index]));
+  let requests = 0;
+  globalThis.fetch = async url => {
+    requests++;
+    const index = indices.get(url);
+    assert.notEqual(index, undefined);
+    // All early publishers are newer than both African feeds. Under the old
+    // 300-story limit, neither African publisher reached the reader at all.
+    const date = new Date(Date.UTC(2026, 9, 25 - index)).toUTCString();
+    const items = Array.from({ length: MAX_ITEMS_PER_SOURCE + 5 }, (_, item) =>
+      '<item><title>Report ' + item + '</title><link>https://example.com/' +
+      index + '/' + item + '</link><pubDate>' + date + '</pubDate></item>').join('');
+    return new Response('<rss><channel>' + items + '</channel></rss>',
+      { headers: { 'content-type': 'application/rss+xml' } });
+  };
+  const kv = makeKv();
+  const env = { NEWS_CACHE: kv };
+  const result = await (await getNews({ env, request: request('/api/news?limit=100') })).json();
+  assert.equal(MAX_ACQUIRED_ITEMS, MAX_SOURCE_FANOUT * MAX_ITEMS_PER_SOURCE);
+  assert.ok(MAX_ACQUIRED_ITEMS > 300, 'fixture must exceed the retired global ceiling');
+  assert.equal(result.total, MAX_ACQUIRED_ITEMS);
+  assert.equal(requests, SOURCES.length);
+  const retained = kv.data.get(CACHE_KEY);
+  assert.equal(retained.length, MAX_ACQUIRED_ITEMS);
+  for (const source of SOURCES) {
+    assert.equal(retained.filter(item => item.source === source.name).length, MAX_ITEMS_PER_SOURCE);
+  }
+  assert.ok(retained.every(item => ['current-use', 'headline-link'].includes(item.displayMode)));
+  assert.ok(retained.filter(item => item.displayMode === 'headline-link').every(item => item.summary === null));
+  const first = await (await getNews({ env, request: request('/api/news?region=africa&limit=20') })).json();
+  const second = await (await getNews({ env, request: request('/api/news?region=africa&limit=20&offset=20') })).json();
+  assert.equal(first.total, 2 * MAX_ITEMS_PER_SOURCE);
+  assert.equal(second.total, first.total);
+  assert.deepEqual(new Set([...first.items, ...second.items].map(item => item.source)),
+    new Set(['Premium Times', 'The East African']));
+  assert.equal(new Set([...first.items, ...second.items].map(item => item.id)).size, first.total);
+  assert.equal(requests, SOURCES.length, 'regional pagination must reuse the shared cache');
+});
+
+test('publisher retention policy ignores the former globally truncated cache', async t => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  globalThis.fetch = async url => rssResponse(url);
+  const oldKey = CACHE_KEY.replace('news_feed_v4_', 'news_feed_v3_');
+  assert.notEqual(oldKey, CACHE_KEY);
+  const kv = makeKv(new Map([[oldKey, [story]]]));
+  const result = await (await getNews({ env: { NEWS_CACHE: kv }, request: request('/api/news') })).json();
+  assert.equal(result.cached, false);
+  assert.ok(kv.puts.some(put => put.key === CACHE_KEY));
+});
