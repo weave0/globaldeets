@@ -154,9 +154,12 @@ async function verifyNews(page) {
   await page.locator('#news-coverage-context').waitFor({ state: 'visible', timeout: 30_000 });
   await waitForNewsTrust(page);
 
+  await page.waitForFunction(() => document.querySelector('#news-context-summary')?.textContent?.includes('Some countries and languages have more coverage than others.'), undefined, { timeout: 20_000 });
   const coverageText = (await page.locator('#news-coverage-context').textContent()) || '';
   requireCondition(
-    coverageText.includes('What this feed can') && coverageText.includes('Routing region'),
+    coverageText.includes('How regions work') &&
+      coverageText.includes('Regions group news sources. A story can cover events anywhere in the world.') &&
+      coverageText.includes('Some countries and languages have more coverage than others.'),
     'reader coverage context did not render governed scope caveats'
   );
   await page.locator('.news-source-context').first().waitFor({ state: 'attached', timeout: 20_000 });

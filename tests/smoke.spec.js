@@ -283,13 +283,13 @@ test('homepage loads the primary GlobalDeets surface', async ({ page }) => {
   await expect(page.locator('#desk-audit-regions')).toHaveText('3');
   await expect(page.locator('#desk-audit-share')).toHaveText('33%');
   await expect(page.locator('#desk-selection-note')).toContainText('not event locations or impartiality');
-  await expect(page.getByRole('link', { name: 'Coverage & Evidence Observatory' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Our coverage & methods' })).toHaveAttribute(
     'href',
     '/observatory/coverage/'
   );
-  await expect(page.getByRole('link', { name: 'Open Evidence Dossier' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Example: explore a story in depth' })).toHaveAttribute(
     'href',
-    '/dossiers/santa-ynez-pipeline/'
+    '/story/santa-ynez-pipeline/'
   );
   await expect(page.getByText(/0 Paywalls/i)).toHaveCount(0);
 });

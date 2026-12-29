@@ -169,11 +169,11 @@
       const language = (source.sourceLanguages || []).join(', ').toUpperCase() || 'unrecorded';
       card.append(el('p','Publisher country: ' + (source.primaryCountry ? countryName(source.primaryCountry) : 'Unknown') + ' · Language: ' + language + ' · Scope: ' + (source.geographicScope || 'unknown')));
       const reviewDate = source.reviewedAt || state.sources.reviewedAt;
-      card.append(el('p', 'Publisher provenance reviewed: ' + (reviewDate || 'date unavailable'), 'coverage-review-date'));
+      card.append(el('p', 'Publisher details checked: ' + (reviewDate || 'date unavailable'), 'coverage-review-date'));
       const site = publisherSites.get(source.sourceId);
       if (site) card.append(link('Visit ' + source.name + ' ↗', site, 'coverage-visit'));
       const href = source.evidenceUrls?.map(safeHref).find(Boolean);
-      if (href) card.append(link('Source provenance ↗',href,'coverage-evidence-link'));
+      if (href) card.append(link('About the publisher ↗',href,'coverage-evidence-link'));
       list.append(card);
     }
   }
@@ -183,7 +183,19 @@
     gap.hidden = !regionGaps.length;
     if (regionGaps.length) {
       gap.append(el('h4','Coverage notes'));
-      regionGaps.filter(g => g.detail).forEach(g => gap.append(el('p',g.detail)));
+      const notes = {
+        'regional-redundancy': 'This region has very few news sources. Our coverage here is limited.',
+        'source-language-diversity': 'This region currently has only English-language feeds.',
+        'portfolio-language-concentration': 'Our reporting sources are highly concentrated in English-language feeds.',
+        'evidence-role': 'The news feed contains publisher reporting, not a direct feed of official records.',
+        'geographic-scope': 'Local reporting coverage is limited.',
+        'source-admission-remediation': 'Some publishers allow only limited use of their material here.',
+        'source-admission-review': 'Some publisher usage terms still need review.',
+        'provenance-integrity': 'Some publisher details need verification.',
+        'source-admission-integrity': 'Some publisher details need verification.'
+      };
+      const messages = new Set(regionGaps.map(g => notes[g.type || String(g.id || '').split(':')[0]] || 'See our coverage and methods for additional limitations.'));
+      messages.forEach(message => gap.append(el('p',message)));
     }
     report.replaceChildren();
     if (state.storiesController) {
