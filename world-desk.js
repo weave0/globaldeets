@@ -117,6 +117,11 @@
       const feedLabel = item.region === 'global' ? 'Global' : REGION_LABELS[item.region];
       meta.append(el('span', { className: 'desk-story-region' }, `Feed: ${feedLabel}`));
     }
+    const publisherSection = item.publisherSection === 'opinion' ? 'Opinion' :
+      item.publisherSection === 'promoted-stories' ? 'Promoted stories' : null;
+    if (publisherSection) {
+      meta.append(el('span', { className: 'desk-story-flag desk-publisher-section' }, 'Publisher section: ' + publisherSection));
+    }
     if (item.translated) {
       meta.append(
         el(

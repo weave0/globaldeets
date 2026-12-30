@@ -711,7 +711,59 @@ test('publisher retention policy ignores the former globally truncated cache', a
   const previousFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = previousFetch; });
   globalThis.fetch = async url => rssResponse(url);
-  const oldKey = CACHE_KEY.replace('news_feed_v4_', 'news_feed_v3_');
+  const oldKey = CACHE_KEY.replace('news_feed_v5_', 'news_feed_v3_');
+  assert.notEqual(oldKey, CACHE_KEY);
+  const kv = makeKv(new Map([[oldKey, [story]]]));
+  const result = await (await getNews({ env: { NEWS_CACHE: kv }, request: request('/api/news') })).json();
+  assert.equal(result.cached, false);
+  assert.ok(kv.puts.some(put => put.key === CACHE_KEY));
+});
+
+test('publisher section labels are derived from the reviewed exact host and route only', async () => {
+  const base = 'https://www.premiumtimesng.com';
+  const fixtures = [
+    ['Premium Times', base + '/opinion/columns/one.html', 'opinion'],
+    ['Premium Times', base + '/promoted/two.html', 'promoted-stories'],
+    ['Premium Times', 'https://premiumtimesng.com/opinion/three.html', 'opinion'],
+    ['Premium Times', base + '/news/a.html?section=opinion', undefined],
+    ['Premium Times', base + '/regional/opinion/a.html', undefined],
+    ['Premium Times', base + '/opinionated/a.html', undefined],
+    ['Premium Times', base + '/promoted', undefined],
+    ['Premium Times', 'https://premiumtimesng.com.example.org/opinion/a.html', undefined],
+    ['Premium Times', 'https://premiumtimesng.com@example.org/promoted/a.html', undefined],
+    ['Premium Times', 'https://example.org@premiumtimesng.com/promoted/a.html', undefined],
+    ['Guardian', base + '/opinion/a.html', undefined],
+  ];
+  const raw = fixtures.map(([source, url], i) =>
+    rawStory(source, { id: 'section-' + i, sourceUrl: url, publisherSection: 'untrusted-field' }));
+  const { items } = await applyAdmissionPolicy(raw);
+  assert.equal(items.length, fixtures.length);
+  assert.deepEqual(items.map(item => item.publisherSection), fixtures.map(row => row[2]));
+  assert.ok(items.every(item => item.displayMode === 'headline-link' && item.summary === null));
+});
+
+test('RSS headline normalization handles numeric Unicode entities and decodes a single layer', async t => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  const [source] = SOURCES;
+  globalThis.fetch = async () => new Response(
+    '<rss><channel><item><title><![CDATA[News &#038; culture &#x1F30D; &#8217; &apos; &amp;#38; &#xD800; &#1114112; &unknown;]]></title>' +
+    '<link>https://example.com/report</link><description><![CDATA[Fran&#231;ais &#x65E5;&#x672C;&#x8A9E;]]></description></item>' +
+    '<item><title><![CDATA[&lt;script&gt;plain&lt;/script&gt;]]></title><link>https://example.com/second</link></item></channel></rss>',
+    { headers: { 'content-type': 'application/rss+xml' } });
+  const { items } = await newsModule.fetchAllSources([source]);
+  assert.equal(items.length, 2);
+  assert.equal(items.find(item => item.sourceUrl.endsWith('/report')).headline,
+    "News & culture 🌍 ’ ' &#38; &#xD800; &#1114112; &unknown;");
+  assert.equal(items.find(item => item.sourceUrl.endsWith('/report')).summary, 'Français 日本語');
+  assert.equal(items.find(item => item.sourceUrl.endsWith('/second')).headline, '<script>plain</script>');
+});
+
+test('editorial cache identity cannot reuse the pre-normalization retained feed', async t => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  globalThis.fetch = async url => rssResponse(url);
+  const oldKey = CACHE_KEY.replace('news_feed_v5_', 'news_feed_v4_');
   assert.notEqual(oldKey, CACHE_KEY);
   const kv = makeKv(new Map([[oldKey, [story]]]));
   const result = await (await getNews({ env: { NEWS_CACHE: kv }, request: request('/api/news') })).json();

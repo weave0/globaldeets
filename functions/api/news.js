@@ -151,7 +151,7 @@ export const SOURCE_FINGERPRINT = getSourceFingerprint();
 export const DISPLAY_POLICY_VERSION = 'gd057-admission-v2';
 export const NEWS_SELECTION_POLICY_VERSION = 'gd040-publisher-region-rotation-v1';
 export const DIVERSE_FRESHNESS_HOURS = 36;
-export const CACHE_KEY_PREFIX = `news_feed_v4_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
+export const CACHE_KEY_PREFIX = `news_feed_v5_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
 export const SOURCE_HEALTH_KEY = `news_source_health_v3_${SOURCE_FINGERPRINT}`;
 const CACHE_TTL_SECONDS = 900; // 15 minutes
 export const SOURCE_HEALTH_TTL_SECONDS = 86_400; // retain latest observation for 24 hours
@@ -321,6 +321,9 @@ export async function applyAdmissionPolicy(items, contract = null) {
       }
     }
 
+    // Derive sections only from reviewed publisher URL routes, never from untrusted labels or headlines.
+    const publisherSection = getPublisherSection(sourceId, item.sourceUrl);
+    if (publisherSection) governed.publisherSection = publisherSection;
     if (item.feedOriginHint?.version === ARTICLE_ORIGIN_TRACE_VERSION) {
       governed.feedOriginHint = item.feedOriginHint;
     }
@@ -742,15 +745,43 @@ function extractTag(xml, tag) {
   return plainMatch ? plainMatch[1].trim() : '';
 }
 
+// The linked publisher has titled section archives for /opinion and /promoted.
+// A section label is not a determination of sponsorship, authorship or factual accuracy.
+function getPublisherSection(sourceId, sourceUrl) {
+  if (sourceId !== 'premium-times' || typeof sourceUrl !== 'string') return null;
+  try {
+    const url = new URL(sourceUrl);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+        !['www.premiumtimesng.com', 'premiumtimesng.com'].includes(url.hostname)) return null;
+    if (/^\/opinion\/[^/]/.test(url.pathname)) return 'opinion';
+    if (/^\/promoted\/[^/]/.test(url.pathname)) return 'promoted-stories';
+  } catch { /* invalid URLs carry no section label */ }
+  return null;
+}
+
+const TEXT_ENTITIES = Object.freeze({
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…',
+});
+
 function cleanText(str) {
+  // Decode one entity layer only. Renderers still escape this text, and raw-title
+  // IDs are unchanged. Invalid scalars and unknown named entities remain literal.
   return str
     .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
+    .replace(/&(?:#([0-9]{1,10})|#x([0-9a-f]{1,8})|([a-z][a-z0-9]{1,15}));/gi,
+      (match, decimal, hex, named) => {
+        if (named) {
+          const key = named.toLowerCase();
+          return Object.hasOwn(TEXT_ENTITIES, key) ? TEXT_ENTITIES[key] : match;
+        }
+        const codePoint = Number.parseInt(decimal || hex, decimal ? 10 : 16);
+        if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff ||
+            (codePoint >= 0xd800 && codePoint <= 0xdfff) ||
+            (codePoint < 32 && ![9, 10, 13].includes(codePoint)) ||
+            (codePoint >= 127 && codePoint <= 159)) return match;
+        return String.fromCodePoint(codePoint);
+      })
     .replace(/\s+/g, ' ')
     .trim();
 }

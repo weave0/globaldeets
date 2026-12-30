@@ -1,0 +1,6 @@
+# GD-077 — First editorial clarity increment
+
+- Normalize numeric and common named entities once in RSS display text without changing the publisher's wording or raw-title IDs. Preserve malformed/unknown entities, keep frontend escaping, invalidate the previous feed cache.
+- Premium Times has first-party section archives at https://www.premiumtimesng.com/opinion and https://www.premiumtimesng.com/promoted (reviewed 2026-12-29). Label links from these precise HTTPS publisher routes as “Publisher section: Opinion” or “Publisher section: Promoted stories.” Do not infer a payment, sponsorship, opinion, or editorial status from arbitrary headline words, URL query strings, unrelated hosts, unknown sections, or an incoming label.
+- No change to publisher admissions, excerpt permissions, translations, existing selection, or use of the underlying reports. No article is removed or declared straight news merely because it lacks a label. Other publishers and surfaces require evidence-specific follow-up.
+- Validate rights restrictions, exact-host matching, malformed/unicode entity handling, predecessor cache rejection, and visible labels in News, World Desk and Timeline. Full CI and production verification are required.
