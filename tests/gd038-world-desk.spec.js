@@ -142,7 +142,7 @@ test('homepage shows an explained publisher mix with original-source actions', a
   await expect(desk.getByText('Live Sources')).toHaveCount(0);
   const method = desk.getByText('How were these publishers selected?');
   await method.click();
-  await expect(desk.getByText(/not an importance, accuracy, political-bias, or event-location score/))
+  await expect(desk.getByText(/not a ranking by importance, accuracy or political viewpoint/))
     .toBeVisible();
 
   // Unsafe publisher URLs never become links.

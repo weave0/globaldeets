@@ -28,11 +28,12 @@ async function expectInFirstViewport(page, locator, label) {
 
 test('the world desk links to the maintained story', async ({ page }) => {
   await page.goto('/index.html');
-  await expect(page.getByRole('link', { name: 'Open the Santa Ynez story' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Example: explore a story in depth' })).toHaveAttribute(
     'href',
     '/story/santa-ynez-pipeline/'
   );
-  await expect(page.getByRole('link', { name: 'Open Evidence Dossier' })).toHaveAttribute(
+  await page.getByRole('link', { name: 'Example: explore a story in depth' }).click();
+  await expect(page.getByRole('link', { name: 'Open the evidence graph' })).toHaveAttribute(
     'href',
     '/dossiers/santa-ynez-pipeline/'
   );
