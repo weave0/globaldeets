@@ -246,7 +246,7 @@ test('raw HTML never calls configured publishers live before the governed feed l
   const html = await response.text();
   expect(html).toContain('Inside this selection');
   expect(html).toContain('id="desk-audit-publishers"');
-  expect(html).toContain('Loading the selection evidence');
+  expect(html).toContain('Loading coverage details. These figures describe available stories, not world events.');
   expect(html).not.toMatch(/Live Sources|Open Coverage Gaps/);
 });
 
