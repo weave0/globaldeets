@@ -917,6 +917,11 @@
       ? `source-network.html?source=${encodeURIComponent(item.sourceId)}` : null;
 
     const flags = [];
+    const publisherSection = item.publisherSection === 'opinion' ? 'Opinion' :
+      item.publisherSection === 'promoted-stories' ? 'Promoted stories' : null;
+    if (publisherSection) {
+      flags.push('<span class="news-source-badge news-publisher-section">Publisher section: ' + publisherSection + '</span>');
+    }
     if (headlineLinkOnly) {
       flags.push(
         '<span class="news-source-badge news-source-badge--restricted">Headline only</span>'

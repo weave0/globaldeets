@@ -151,7 +151,7 @@ export const SOURCE_FINGERPRINT = getSourceFingerprint();
 export const DISPLAY_POLICY_VERSION = 'gd057-admission-v2';
 export const NEWS_SELECTION_POLICY_VERSION = 'gd040-publisher-region-rotation-v1';
 export const DIVERSE_FRESHNESS_HOURS = 36;
-export const CACHE_KEY_PREFIX = `news_feed_v4_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
+export const CACHE_KEY_PREFIX = `news_feed_v5_${SOURCE_FINGERPRINT}_${DISPLAY_POLICY_VERSION}`;
 export const SOURCE_HEALTH_KEY = `news_source_health_v3_${SOURCE_FINGERPRINT}`;
 const CACHE_TTL_SECONDS = 900; // 15 minutes
 export const SOURCE_HEALTH_TTL_SECONDS = 86_400; // retain latest observation for 24 hours
@@ -321,6 +321,9 @@ export async function applyAdmissionPolicy(items, contract = null) {
       }
     }
 
+    // Derive sections only from reviewed publisher URL routes, never from untrusted labels or headlines.
+    const publisherSection = getPublisherSection(sourceId, item.sourceUrl);
+    if (publisherSection) governed.publisherSection = publisherSection;
     if (item.feedOriginHint?.version === ARTICLE_ORIGIN_TRACE_VERSION) {
       governed.feedOriginHint = item.feedOriginHint;
     }
@@ -687,17 +690,101 @@ export function slugifySourceName(name) {
     .replace(/^-|-$/g, '');
 }
 
+// Read only direct RSS 2.0 or RSS 1.0/RDF items and their immediate fields.
+// Comments, CDATA and nested article markup cannot manufacture feed items.
+function directRssItems(xml) {
+  if (typeof xml !== 'string') return [];
+  const stack = [], items = [];
+  let pos = 0, root = null, rootClosed = false, item = null;
+  let channelCount = 0;
+  const fields = new Set(['title', 'link', 'description', 'pubDate', 'dc:date']);
+  function path() { return stack.map(entry => entry.name).join('/'); }
+  function itemParent() { return root === 'rss' ? 'rss/channel' : 'rdf:RDF'; }
+  function endTag(start) {
+    let quote = null;
+    for (let i = start + 1; i < xml.length; i++) {
+      const c = xml[i];
+      if (quote) { if (c === quote) quote = null; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === '>') return i;
+    }
+    return -1;
+  }
+  while (pos < xml.length) {
+    const start = xml.indexOf('<', pos);
+    const until = start < 0 ? xml.length : start;
+    if (!stack.length && xml.slice(pos, until).trim()) return [];
+    if (start < 0) break;
+    const special = xml.startsWith('<!--',start) ? [4,'-->']
+      : xml.startsWith('<![CDATA[',start) ? [9,']]>']
+      : xml.startsWith('<?',start) ? [2,'?>'] : null;
+    if (special) {
+      if (special[0] === 9 && !stack.length) return [];
+      const end = xml.indexOf(special[1], start + special[0]);
+      if (end < 0) return [];
+      pos = end + special[1].length;
+      continue;
+    }
+    if (xml.startsWith('<!',start)) return [];
+    const end = endTag(start);
+    if (end < 0) return [];
+    const tag = xml.slice(start,end+1);
+    const match = /^<(\/)?([A-Za-z_][\w:.-]*)([\s\S]*)>$/.exec(tag);
+    if (!match) return [];
+    const name = match[2], closing = Boolean(match[1]);
+    const selfClosing = !closing && /\/\s*>$/.test(tag);
+    const current = path();
+    if (closing) {
+      const entry = stack.pop();
+      if (!entry || entry.name !== name || match[3].trim()) return [];
+      if (item && current === itemParent() + '/item/' + name && fields.has(name)) {
+        const value = xml.slice(entry.start,start).trim();
+        if (item.values.has(name)) item.values.set(name,null);
+        else item.values.set(name,value);
+      }
+      if (item && current === itemParent() + '/item') {
+        item.block = xml.slice(item.start,start);
+        items.push(item);
+        item = null;
+      }
+      if (!stack.length) rootClosed = true;
+    } else {
+      if (rootClosed) return [];
+      if (!stack.length) {
+        if (root || !['rss','rdf:RDF'].includes(name) || selfClosing) return [];
+        root = name;
+      }
+      if (current === root && name === 'channel') channelCount++;
+      if (current === itemParent() && name === 'item' && !selfClosing && items.length < 500)
+        item = { start:end+1, values:new Map(), block:'' };
+      if (!selfClosing) stack.push({name,start:end+1});
+      else if (item && current === itemParent() + '/item' && fields.has(name)) {
+        item.values.set(name,item.values.has(name) ? null : '');
+      }
+      if (stack.length > 64) return [];
+    }
+    pos = end + 1;
+  }
+  return rootClosed && !stack.length && channelCount === 1 ? items : [];
+}
+function rssField(entry, name) {
+  const raw = entry.values.get(name);
+  if (typeof raw !== 'string') return '';
+  const cdata = /^<!\[CDATA\[([\s\S]*)\]\]>$/.exec(raw);
+  // Mixed or nested metadata is ambiguous. Descriptions may contain markup;
+  // the existing cleanText normalization strips it before any display.
+  if (!cdata && name !== 'description' && /[<>]/.test(raw)) return '';
+  return (cdata ? cdata[1] : raw).trim();
+}
+
 function parseRSS(xml, sourceName, region, lang = 'en') {
   const items = [];
-  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-  let match;
-
-  while ((match = itemRegex.exec(xml)) !== null) {
-    const block = match[1];
-    const title = extractTag(block, 'title');
-    const link = extractTag(block, 'link');
-    const desc = extractTag(block, 'description');
-    const pubDate = extractTag(block, 'pubDate');
+  for (const entry of directRssItems(xml)) {
+    const block = entry.block;
+    const title = rssField(entry, 'title');
+    const link = rssField(entry, 'link');
+    const desc = rssField(entry, 'description');
+    const pubDate = rssField(entry, 'pubDate') || rssField(entry, 'dc:date');
 
     if (!title || !link) continue;
     if (!link.startsWith('https://') && !link.startsWith('http://')) continue;
@@ -733,24 +820,43 @@ function parseRSS(xml, sourceName, region, lang = 'en') {
   return items.slice(0, MAX_ITEMS_PER_SOURCE);
 }
 
-function extractTag(xml, tag) {
-  const cdataRe = new RegExp(`<${tag}[^>]*><!\\[CDATA\\[([\\s\\S]*?)\\]\\]><\\/${tag}>`);
-  const plainRe = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`);
-  const cdataMatch = xml.match(cdataRe);
-  if (cdataMatch) return cdataMatch[1].trim();
-  const plainMatch = xml.match(plainRe);
-  return plainMatch ? plainMatch[1].trim() : '';
+// The linked publisher has titled section archives for /opinion and /promoted.
+// A section label is not a determination of sponsorship, authorship or factual accuracy.
+function getPublisherSection(sourceId, sourceUrl) {
+  if (sourceId !== 'premium-times' || typeof sourceUrl !== 'string') return null;
+  try {
+    const url = new URL(sourceUrl);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+        !['www.premiumtimesng.com', 'premiumtimesng.com'].includes(url.hostname)) return null;
+    if (/^\/opinion\/[^/]/.test(url.pathname)) return 'opinion';
+    if (/^\/promoted\/[^/]/.test(url.pathname)) return 'promoted-stories';
+  } catch { /* invalid URLs carry no section label */ }
+  return null;
 }
 
+const TEXT_ENTITIES = Object.freeze({
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…',
+});
+
 function cleanText(str) {
+  // Decode one entity layer only. Renderers still escape this text, and raw-title
+  // IDs are unchanged. Invalid scalars and unknown named entities remain literal.
   return str
     .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
+    .replace(/&(?:#([0-9]{1,10})|#x([0-9a-f]{1,8})|([a-z][a-z0-9]{1,15}));/gi,
+      (match, decimal, hex, named) => {
+        if (named) {
+          const key = named.toLowerCase();
+          return Object.hasOwn(TEXT_ENTITIES, key) ? TEXT_ENTITIES[key] : match;
+        }
+        const codePoint = Number.parseInt(decimal || hex, decimal ? 10 : 16);
+        if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff ||
+            (codePoint >= 0xd800 && codePoint <= 0xdfff) ||
+            (codePoint < 32 && ![9, 10, 13].includes(codePoint)) ||
+            (codePoint >= 127 && codePoint <= 159)) return match;
+        return String.fromCodePoint(codePoint);
+      })
     .replace(/\s+/g, ' ')
     .trim();
 }
