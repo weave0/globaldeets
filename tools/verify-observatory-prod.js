@@ -195,9 +195,9 @@ function requireCondition(condition, message) {
 
   requireCondition(page.includes('data-observatory-id="coverage-evidence"'), 'observatory page identity marker missing');
   requireCondition(page.includes('Coverage &amp; Evidence Observatory'), 'observatory page shell missing');
-  requireCondition(page.includes('News coverage ≠ evidence coverage'), 'observatory semantic separation label missing');
-  requireCondition(page.includes('Routing region ≠ local scope'), 'locality semantic separation label missing');
-  requireCondition(page.includes('Reviewed source scope without locality inference'), 'local reporting UI section missing');
+  requireCondition(page.includes('News and primary records are separate'), 'observatory semantic separation label missing');
+  requireCondition(page.includes('Publisher location is not story location'), 'locality semantic separation label missing');
+  requireCondition(page.includes('Local and regional publishers'), 'local reporting UI section missing');
 
   console.log(
     `Coverage & Evidence Observatory certified: ${observatory.newsCoverage.totalSources} live news sources, ${legacyUnreviewed} legacy reviews open, ${unknownRights.length} reviewed rights states unresolved, ${observatory.localReporting.sourceCount} subnational sources / ${observatory.localReporting.jurisdictionCount} jurisdictions, ${observatory.institutionalEvidence.reviewedSources} institutional candidates / ${observatory.institutionalEvidence.collectionEligibleSources} governed collection source, ${dossierSummary.unresolvedClaimCount} unresolved claims, ${observatory.gaps.length} explicit gaps`
