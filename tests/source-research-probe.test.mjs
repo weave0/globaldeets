@@ -227,3 +227,25 @@ test('publisher discovery accepts only bounded, same-origin news declarations', 
   for (const markup of ['<script>' + link('/feed') + '</script>', '<!--' + link('/feed') + '-->',
     '</head>' + link('/feed'), '<body>' + link('/feed')]) assert.equal(declaredFeed(markup,home), null);
 });
+
+
+test('French AllAfrica RDF schema can be observed without certifying partner origin or article reuse', async () => {
+  const entry = SOURCE_RESEARCH_CANDIDATES.find(item => item.candidateId === 'allafrica-westafrica-fr');
+  assert.ok(entry);
+  assert.equal(entry.endpointUrl, 'https://fr.allafrica.com/tools/headlines/rdf/westafrica/headlines.rdf');
+  assert.equal(entry.allowedUseStatus, 'verified-public-use');
+  assert.equal(entry.operatorFamily, 'allafrica');
+  assert.equal(entry.itemLevelReviewRequired, true);
+  assert.deepEqual(entry.permittedUse, []);
+  assert.ok(!SOURCES.some(source => source.url === entry.endpointUrl));
+  assert.ok(!SOURCE_ADMISSIONS.some(source => source.endpointUrl === entry.endpointUrl));
+  const rdf = '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel rdf:about="https://fr.allafrica.com/"><title>Exemple</title></channel><item rdf:about="https://fr.allafrica.com/stories/example.html"><title>Un reportage</title><link>https://fr.allafrica.com/stories/example.html</link><dc:date>2026-12-29T12:00:00Z</dc:date><dc:creator>Example partner</dc:creator></item></rdf:RDF>';
+  const report = await probeResearchCandidate(entry, { now:new Date('2026-12-29T13:00:00Z'), fetchImpl:mockFetch(rdf,{headers:{'content-type':'application/rdf+xml'}}) });
+  assert.equal(report.observation,'xml-structure-observed');
+  assert.equal(report.evidence.sampledItems,1);
+  assert.equal(report.evidence.parseableDates,1);
+  assert.equal(report.evidence.canonicalLinks,1);
+  assert.equal(report.evidence.itemOriginCertified,false);
+  assert.equal(report.evidence.itemReuseRightsCertified,false);
+  assert.equal(report.productionEligible,false);
+});
