@@ -154,9 +154,12 @@ async function verifyNews(page) {
   await page.locator('#news-coverage-context').waitFor({ state: 'visible', timeout: 30_000 });
   await waitForNewsTrust(page);
 
+  await page.waitForFunction(() => document.querySelector('#news-context-summary')?.textContent?.includes('Some countries and languages have more coverage than others.'), undefined, { timeout: 20_000 });
   const coverageText = (await page.locator('#news-coverage-context').textContent()) || '';
   requireCondition(
-    coverageText.includes('What this feed can') && coverageText.includes('Routing region'),
+    coverageText.includes('How regions work') &&
+      coverageText.includes('Regions group news sources. A story can cover events anywhere in the world.') &&
+      coverageText.includes('Some countries and languages have more coverage than others.'),
     'reader coverage context did not render governed scope caveats'
   );
   await page.locator('.news-source-context').first().waitFor({ state: 'attached', timeout: 20_000 });
@@ -253,11 +256,11 @@ async function verifyServiceWorker(browser) {
     );
     const cached = await page.evaluate(async () => {
       const names = await caches.keys();
-      const cache = await caches.open('globaldeets-cache-v14');
+      const cache = await caches.open('globaldeets-cache-v15');
       const shell = await Promise.all(['/index.html', '/news.html', '/source-network.html', '/source-network.js', '/source-network.css', '/article-distribution.js', '/source-discovery.html', '/source-discovery.js', '/source-discovery.css', '/styles.css', '/editorial-reader.css', '/news.js'].map(path => cache.match(path)));
       return { names, complete: shell.every(Boolean) };
     });
-    requireCondition(cached.names.includes('globaldeets-cache-v14'), 'production cache v14 did not install');
+    requireCondition(cached.names.includes('globaldeets-cache-v15'), 'production cache v15 did not install');
     requireCondition(cached.complete, 'the production offline shell is incomplete after first install');
 
     // Browser-context route aborts can prevent navigation before the controlling worker
