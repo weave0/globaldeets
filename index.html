@@ -95,7 +95,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="world-desk.css" />
     <link rel="stylesheet" href="editorial-reader.css" />
-    <link rel="stylesheet" href="coverage-explorer.css?v=72" />
+    <link rel="stylesheet" href="coverage-explorer.css?v=74" />
     <!-- JSON-LD Structured Data for Google -->
     <script type="application/ld+json">
       {
@@ -235,7 +235,7 @@
 
           <aside class="desk-side" aria-label="Browse and coverage">
             <section class="desk-panel" aria-labelledby="desk-regions-title">
-              <h3 id="desk-regions-title" tabindex="-1">Browse by feed region</h3>
+              <h3 id="desk-regions-title" tabindex="-1">Browse by region</h3>
               <ul class="desk-region-links">
                 <li><a href="news.html?region=americas">Americas</a></li>
                 <li><a href="news.html?region=europe">Europe</a></li>
@@ -262,39 +262,35 @@
                 <div class="dm-stats-row">
                   <div class="dm-stat">
                     <span class="dm-stat-value" id="desk-audit-publishers" data-audit="publishers">—</span>
-                    <span class="dm-stat-label">Linked publishers shown</span>
+                    <span class="dm-stat-label">Publishers shown</span>
                   </div>
                   <div class="dm-stat">
                     <span class="dm-stat-value" id="desk-audit-regions" data-audit="regions">—</span>
-                    <span class="dm-stat-label">Feed regions shown</span>
+                    <span class="dm-stat-label">Publisher regions shown</span>
                   </div>
                   <div class="dm-stat">
                     <span class="dm-stat-value" id="desk-audit-total" data-audit="total">—</span>
-                    <span class="dm-stat-label">Reports available in feed</span>
+                    <span class="dm-stat-label">Available stories</span>
                   </div>
                   <div class="dm-stat">
                     <span class="dm-stat-value" id="desk-audit-share" data-audit="share">—</span>
-                    <span class="dm-stat-label">Largest linked publisher share</span>
+                    <span class="dm-stat-label">Largest publisher share</span>
                   </div>
                 </div>
               </div>
               <p id="desk-selection-note" class="desk-caveat" role="status" aria-live="polite">
-                Loading the selection evidence. These figures describe available reports, not world events.
+                Loading coverage details. These figures describe available stories, not world events.
               </p>
               <details class="desk-selection-method">
                 <summary>How were these publishers selected?</summary>
                 <p>
-                  Our World Desk rotates among available publishers and feed-routing regions, within
-                  a publication-time window relative to the newest item in the feed snapshot.
-                  It is not an importance, accuracy, political-bias, or event-location score.
-                  Reports outside that window remain available in the chronological
+                  We mix recent stories from different publishers and regions. This is not a ranking by importance, accuracy or political viewpoint. Older stories remain available in the chronological
                   <a href="news.html">News feed</a>.
                 </p>
               </details>
               <div class="platform-actions desk-actions">
-                <a href="/observatory/coverage/" class="btn-primary">Coverage &amp; Evidence Observatory</a>
-                <a href="/story/santa-ynez-pipeline/" class="btn-sample">Open the Santa Ynez story</a>
-                <a href="/dossiers/santa-ynez-pipeline/" class="btn-sample">Open Evidence Dossier</a>
+                <a href="/observatory/coverage/" class="btn-primary">Our coverage &amp; methods</a>
+                <a href="/story/santa-ynez-pipeline/" class="btn-sample">Example: explore a story in depth</a>
               </div>
             </section>
           </aside>
@@ -473,7 +469,7 @@
       </div>
     </div>
 
-    <script src="coverage-explorer.js?v=72" defer></script>
+    <script src="coverage-explorer.js?v=74" defer></script>
     <script src="world-desk.js" defer></script>
     <script src="interactions.js" defer></script>
     <script src="app.js" defer></script>

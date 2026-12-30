@@ -49,7 +49,7 @@ test('country selection means publisher origin and maintains provenance links',a
   await expect(page.locator('#coverage-sources')).toContainText('Publisher country: Nigeria');
   await expect(page.locator('#coverage-summary')).toContainText('does not locate news events');
   await expect(page.locator('#coverage-sources .coverage-evidence-link')).toHaveAttribute('href','https://example.org/ng');
-  await expect(page.locator('#coverage-sources')).toContainText('Publisher provenance reviewed: 2026-10-01');
+  await expect(page.locator('#coverage-sources')).toContainText('Publisher details checked: 2026-10-01');
   await expect(page.locator('#coverage-map svg')).toHaveAttribute('role','group');
   await expect(page.locator('#coverage-sources .coverage-visit')).toHaveAttribute('href','https://www.premiumtimesng.com/');
 });
