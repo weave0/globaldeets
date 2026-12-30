@@ -242,17 +242,19 @@ test('coverage observatory renders an integrity-valid decomposed intelligence su
 
   await expect(page.getByRole('heading', { name: 'Coverage & Evidence Observatory' })).toBeVisible();
   await expect(page.locator('body[data-observatory-ready="true"]')).toBeVisible();
-  await expect(page.getByText('Integrity validated')).toBeVisible();
-  await expect(page.getByText('Legacy rights reviews open')).toBeVisible();
-  await expect(page.getByText('Institutional sources collection-eligible')).toBeVisible();
-  await expect(page.getByText('Subnational reporting sources')).toBeVisible();
-  await expect(page.getByText('Reviewed subnational jurisdictions')).toBeVisible();
+  await expect(page.locator('#integrity-status')).toHaveText('Available');
+  await expect(page.getByText('Publisher permissions awaiting review')).toBeVisible();
+  await expect(page.getByText('Public record sources ready to use')).toBeVisible();
+  await expect(page.getByText('Local reporting sources')).toBeVisible();
+  await expect(page.getByText('Local reporting areas')).toBeVisible();
   await expect(page.getByText('US-CA · US-MN')).toBeVisible();
   await expect(page.getByText('LAist — research only')).toBeVisible();
-  await expect(page.getByText('News coverage ≠ evidence coverage')).toBeVisible();
-  await expect(page.getByText('Routing region ≠ local scope')).toBeVisible();
+  await expect(page.getByText('News and primary records are separate')).toBeVisible();
+  await expect(page.getByText('Publisher location is not story location')).toBeVisible();
   await expect(page.locator('#dossier-list .dossier-card')).toHaveCount(1);
   await expect(page.locator('#gap-list .gap-card')).toHaveCount(2);
+  await expect(page.locator('#gap-list')).not.toContainText('Next action:');
+  await expect(page.locator('#gap-list')).not.toContainText('endpoint-specific collection');
   await expect(page.locator('#observatory-error')).toBeHidden();
 });
 
@@ -262,8 +264,8 @@ test.describe('coverage observatory mobile surface', () => {
   test('remains readable without horizontal overflow', async ({ page }) => {
     await page.goto('/observatory/coverage/');
     await expect(page.locator('body[data-observatory-ready="true"]')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Explicit gaps' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Reviewed source scope without locality inference' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Where coverage is limited' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Local and regional publishers' })).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

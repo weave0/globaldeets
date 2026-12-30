@@ -1,5 +1,5 @@
 // Basic service worker for offline caching
-const CACHE_NAME = 'globaldeets-cache-v14';
+const CACHE_NAME = 'globaldeets-cache-v15';
 const CACHE_PREFIX = 'globaldeets-cache-';
 // The offline shell: every precached page plus every same-origin asset those pages load (including
 // news-reader-bridge.css, which news.js injects). tests/offline-shell-agreement.test.mjs keeps this
@@ -95,7 +95,7 @@ function precache(cache, path) {
   // homepage as well as the canonical asset for older offline documents.
   const versioned = path === 'coverage-explorer.js' || path === 'coverage-explorer.css';
   const reader = ['world-desk.js', 'editorial-reader.css', 'source-discovery.js'].includes(path);
-  const asset = reader ? path + '?v=73' : versioned ? path + '?v=72' : path;
+  const asset = reader ? path + '?v=73' : versioned ? path + '?v=74' : path;
   return fetch(new Request(asset, { cache: 'no-cache', headers: { Accept: accept } })).then(async response => {
     if (!response.ok || !hasExpectedType(path, response)) {
       throw new Error(`precache rejected ${path}: HTTP ${response.status} ${response.headers.get('content-type')}`);
