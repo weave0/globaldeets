@@ -14,6 +14,15 @@ const RIGHTS = new Set(['verified-public-use', 'permission-required', 'contract-
 // feed ledger. Neither a first-party page nor a language edition implies rights.
 export const RESEARCH_DISCOVERY = Object.freeze([
   {
+    "id": "allafrica-westafrica-fr",
+    "region": "africa",
+    "focus": "West Africa",
+    "lang": "fr",
+    "url": "https://fr.allafrica.com/",
+    "note": "French-language West African headlines from AllAfrica, which publishes both its own and partner reporting. Its headline-feed terms require attribution and a link; the feed has not yet been verified for the reader.",
+    "reviewedAt": "2026-12-29"
+  },
+  {
     "id": "rnz-pacific",
     "region": "pacific",
     "focus": "New Zealand / Pacific",
