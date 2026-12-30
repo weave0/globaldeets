@@ -690,17 +690,101 @@ export function slugifySourceName(name) {
     .replace(/^-|-$/g, '');
 }
 
+// Read only direct RSS 2.0 or RSS 1.0/RDF items and their immediate fields.
+// Comments, CDATA and nested article markup cannot manufacture feed items.
+function directRssItems(xml) {
+  if (typeof xml !== 'string') return [];
+  const stack = [], items = [];
+  let pos = 0, root = null, rootClosed = false, item = null;
+  let channelCount = 0;
+  const fields = new Set(['title', 'link', 'description', 'pubDate', 'dc:date']);
+  function path() { return stack.map(entry => entry.name).join('/'); }
+  function itemParent() { return root === 'rss' ? 'rss/channel' : 'rdf:RDF'; }
+  function endTag(start) {
+    let quote = null;
+    for (let i = start + 1; i < xml.length; i++) {
+      const c = xml[i];
+      if (quote) { if (c === quote) quote = null; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === '>') return i;
+    }
+    return -1;
+  }
+  while (pos < xml.length) {
+    const start = xml.indexOf('<', pos);
+    const until = start < 0 ? xml.length : start;
+    if (!stack.length && xml.slice(pos, until).trim()) return [];
+    if (start < 0) break;
+    const special = xml.startsWith('<!--',start) ? [4,'-->']
+      : xml.startsWith('<![CDATA[',start) ? [9,']]>']
+      : xml.startsWith('<?',start) ? [2,'?>'] : null;
+    if (special) {
+      if (special[0] === 9 && !stack.length) return [];
+      const end = xml.indexOf(special[1], start + special[0]);
+      if (end < 0) return [];
+      pos = end + special[1].length;
+      continue;
+    }
+    if (xml.startsWith('<!',start)) return [];
+    const end = endTag(start);
+    if (end < 0) return [];
+    const tag = xml.slice(start,end+1);
+    const match = /^<(\/)?([A-Za-z_][\w:.-]*)([\s\S]*)>$/.exec(tag);
+    if (!match) return [];
+    const name = match[2], closing = Boolean(match[1]);
+    const selfClosing = !closing && /\/\s*>$/.test(tag);
+    const current = path();
+    if (closing) {
+      const entry = stack.pop();
+      if (!entry || entry.name !== name || match[3].trim()) return [];
+      if (item && current === itemParent() + '/item/' + name && fields.has(name)) {
+        const value = xml.slice(entry.start,start).trim();
+        if (item.values.has(name)) item.values.set(name,null);
+        else item.values.set(name,value);
+      }
+      if (item && current === itemParent() + '/item') {
+        item.block = xml.slice(item.start,start);
+        items.push(item);
+        item = null;
+      }
+      if (!stack.length) rootClosed = true;
+    } else {
+      if (rootClosed) return [];
+      if (!stack.length) {
+        if (root || !['rss','rdf:RDF'].includes(name) || selfClosing) return [];
+        root = name;
+      }
+      if (current === root && name === 'channel') channelCount++;
+      if (current === itemParent() && name === 'item' && !selfClosing && items.length < 500)
+        item = { start:end+1, values:new Map(), block:'' };
+      if (!selfClosing) stack.push({name,start:end+1});
+      else if (item && current === itemParent() + '/item' && fields.has(name)) {
+        item.values.set(name,item.values.has(name) ? null : '');
+      }
+      if (stack.length > 64) return [];
+    }
+    pos = end + 1;
+  }
+  return rootClosed && !stack.length && channelCount === 1 ? items : [];
+}
+function rssField(entry, name) {
+  const raw = entry.values.get(name);
+  if (typeof raw !== 'string') return '';
+  const cdata = /^<!\[CDATA\[([\s\S]*)\]\]>$/.exec(raw);
+  // Mixed or nested metadata is ambiguous. Descriptions may contain markup;
+  // the existing cleanText normalization strips it before any display.
+  if (!cdata && name !== 'description' && /[<>]/.test(raw)) return '';
+  return (cdata ? cdata[1] : raw).trim();
+}
+
 function parseRSS(xml, sourceName, region, lang = 'en') {
   const items = [];
-  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-  let match;
-
-  while ((match = itemRegex.exec(xml)) !== null) {
-    const block = match[1];
-    const title = extractTag(block, 'title');
-    const link = extractTag(block, 'link');
-    const desc = extractTag(block, 'description');
-    const pubDate = extractTag(block, 'pubDate');
+  for (const entry of directRssItems(xml)) {
+    const block = entry.block;
+    const title = rssField(entry, 'title');
+    const link = rssField(entry, 'link');
+    const desc = rssField(entry, 'description');
+    const pubDate = rssField(entry, 'pubDate') || rssField(entry, 'dc:date');
 
     if (!title || !link) continue;
     if (!link.startsWith('https://') && !link.startsWith('http://')) continue;
@@ -734,15 +818,6 @@ function parseRSS(xml, sourceName, region, lang = 'en') {
   }
 
   return items.slice(0, MAX_ITEMS_PER_SOURCE);
-}
-
-function extractTag(xml, tag) {
-  const cdataRe = new RegExp(`<${tag}[^>]*><!\\[CDATA\\[([\\s\\S]*?)\\]\\]><\\/${tag}>`);
-  const plainRe = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`);
-  const cdataMatch = xml.match(cdataRe);
-  if (cdataMatch) return cdataMatch[1].trim();
-  const plainMatch = xml.match(plainRe);
-  return plainMatch ? plainMatch[1].trim() : '';
 }
 
 // The linked publisher has titled section archives for /opinion and /promoted.
